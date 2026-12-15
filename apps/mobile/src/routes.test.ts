@@ -1,13 +1,12 @@
 import { describe, expect, it } from "vitest";
+import { PACK_INDEX } from "@ninetothree/content/pack-index";
 import {
-  FIRST_WEEK,
   HOST,
-  LAST_WEEK,
   STACK_SCREENS,
   TABS,
   appUrl,
+  isPackId,
   parseIncomingUrl,
-  parseWeekNumber,
   readHref,
   tabForPath,
   webUrl,
@@ -40,7 +39,7 @@ describe("the tab table", () => {
   });
 
   it("keeps This week lit on a week page, including a messy one", () => {
-    expect(tabForPath("/week/24")).toBe("today");
+    expect(tabForPath("/week/pregnancy-w28")).toBe("today");
     // The week's own tab list is the one that has to match on a prefix boundary,
     // so a path that merely starts with the same letters is not the same tab.
     expect(tabForPath("/weekly")).toBeNull();
@@ -66,16 +65,16 @@ describe("the tab table", () => {
   });
 
   it("ignores a query and a hash when deciding the tab", () => {
-    expect(tabForPath("/week/24?from=share#today")).toBe("today");
+    expect(tabForPath("/week/pregnancy-w28?from=share#today")).toBe("today");
   });
 });
 
 describe("the link builders", () => {
   it("builds the same path the web serves", () => {
-    expect(weekHref(24)).toBe("/week/24");
+    expect(weekHref("pregnancy-w28")).toBe("/week/pregnancy-w28");
     expect(readHref("sleep")).toBe("/read/sleep");
-    expect(webUrl(weekHref(24))).toBe(`https://${HOST}/week/24`);
-    expect(appUrl(weekHref(24))).toBe("ninetothree://week/24");
+    expect(webUrl(weekHref("pregnancy-w28"))).toBe(`https://${HOST}/week/pregnancy-w28`);
+    expect(appUrl(weekHref("pregnancy-w28"))).toBe("ninetothree://week/pregnancy-w28");
   });
 
   it("has a stack screen for the two pages a worried parent reaches", () => {
@@ -92,10 +91,10 @@ describe("the link builders", () => {
 describe("parseIncomingUrl", () => {
   it("opens the routes the app has", () => {
     const expected: Array<[string, string]> = [
-      ["ninetothree://week/24", "/week/24"],
-      ["ninetothree:///week/24", "/week/24"],
-      ["https://ninetothree.com/week/24", "/week/24"],
-      ["https://www.ninetothree.com/week/24?utm=message", "/week/24"],
+      ["ninetothree://week/pregnancy-w28", "/week/pregnancy-w28"],
+      ["ninetothree:///week/pregnancy-w28", "/week/pregnancy-w28"],
+      ["https://ninetothree.com/week/pregnancy-w28", "/week/pregnancy-w28"],
+      ["https://www.ninetothree.com/week/pregnancy-w28?utm=message", "/week/pregnancy-w28"],
       ["http://ninetothree.com/today", "/today"],
       ["/library", "/library"],
       ["ninetothree://search", "/search"],
@@ -106,7 +105,9 @@ describe("parseIncomingUrl", () => {
   });
 
   it("collapses a doubled slash and a trailing one", () => {
-    expect(parseIncomingUrl("https://ninetothree.com//week/12/")).toBe("/week/12");
+    expect(parseIncomingUrl("https://ninetothree.com//week/pregnancy-w12/")).toBe(
+      "/week/pregnancy-w12",
+    );
     expect(parseIncomingUrl("ninetothree:////shelf")).toBe("/shelf");
   });
 
@@ -137,8 +138,8 @@ describe("parseIncomingUrl", () => {
   });
 
   it("refuses a host that is not ours", () => {
-    expect(parseIncomingUrl("https://ninetothree.example/week/24")).toBeNull();
-    expect(parseIncomingUrl("https://evil.test/ninetothree.com/week/24")).toBeNull();
+    expect(parseIncomingUrl("https://ninetothree.example/week/pregnancy-w28")).toBeNull();
+    expect(parseIncomingUrl("https://evil.test/ninetothree.com/week/pregnancy-w28")).toBeNull();
   });
 
   it("refuses a scheme that is not ours", () => {
@@ -149,11 +150,13 @@ describe("parseIncomingUrl", () => {
   it("accepts a bare https origin as the app's front door", () => {
     expect(parseIncomingUrl("https://ninetothree.com")).toBe("/today");
     expect(parseIncomingUrl("https://www.ninetothree.com")).toBe("/today");
-    expect(parseIncomingUrl("https://ninetothree.com:443/week/24")).toBe("/week/24");
+    expect(parseIncomingUrl("https://ninetothree.com:443/week/pregnancy-w28")).toBe(
+      "/week/pregnancy-w28",
+    );
   });
 
   it("normalises only what a browser would, and nothing else", () => {
-    expect(parseIncomingUrl("//week/24")).toBe("/week/24");
+    expect(parseIncomingUrl("//week/pregnancy-w28")).toBe("/week/pregnancy-w28");
     expect(parseIncomingUrl("/settings/")).toBe("/settings");
     expect(parseIncomingUrl("week/24")).toBeNull();
   });
@@ -164,8 +167,9 @@ describe("parseIncomingUrl", () => {
       "   ",
       "https://ninetothree.com/privacy",
       "ninetothree://pricing",
-      "/week/3",
-      "/week/43",
+      "/week/24",
+      "/week/pregnancy-w3",
+      "/week/pregnancy-w43",
       "/week/1234",
       "/week/abc",
       "/read/Sleep",
@@ -176,15 +180,14 @@ describe("parseIncomingUrl", () => {
     }
   });
 
-  it("opens every week the product has, and only those", () => {
-    for (let week = FIRST_WEEK; week <= LAST_WEEK; week += 1) {
-      expect(parseIncomingUrl(`/week/${week}`)).toBe(`/week/${week}`);
+  it("opens every pack the product has, and only those", () => {
+    for (const pack of PACK_INDEX) {
+      expect(parseIncomingUrl(`/week/${pack.id}`)).toBe(`/week/${pack.id}`);
+      expect(isPackId(pack.id)).toBe(true);
+      expect(isPackId([pack.id, "other"])).toBe(true);
     }
-    expect(parseWeekNumber("4")).toBe(4);
-    expect(parseWeekNumber("42")).toBe(42);
-    expect(parseWeekNumber(["24", "25"])).toBe(24);
-    for (const raw of ["3", "43", "0", "100", "abc", "", undefined]) {
-      expect(parseWeekNumber(raw)).toBeNull();
+    for (const raw of ["pregnancy-w3", "pregnancy-w43", "not-a-pack", "", undefined]) {
+      expect(isPackId(raw)).toBe(false);
     }
   });
 });

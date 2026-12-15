@@ -1,9 +1,10 @@
 /**
  * A week, opened from a link or from Today.
  *
- * The number comes from the URL, which is why `/week/24` can be texted to a
- * parent. A number that is not a week in the product is answered with the
- * shell's "not here" rather than a blank page.
+ * The pack id comes from the URL, which is why `/week/pregnancy-w28` can be
+ * texted to a parent and opens the same page as the web. An id that is not a
+ * pack in the product is answered with the shell's "not here" rather than a
+ * blank page.
  *
  * Everything a parent reads is decided in `src/week.ts`; everything that
  * changes is a store call here. The screen itself is `src/week-screen.tsx`.
@@ -18,7 +19,6 @@ import { PACKS } from "@ninetothree/content/registry";
 import { addDays, localDate } from "@ninetothree/domain";
 import { Body, Heading, Screen } from "@ninetothree/ui-native";
 import { useAppStore } from "../../src/store-context";
-import { FIRST_WEEK, LAST_WEEK, parseWeekNumber } from "../../src/routes";
 import { weekModel, type CatchUpRow, type WeekStep } from "../../src/week";
 import { Week, type WeekHandlers } from "../../src/week-screen";
 import { weekHtml, weekShareTitle } from "../../src/week-share";
@@ -30,18 +30,18 @@ export default function WeekScreen() {
   const state = useSyncExternalStore(store.subscribe, store.getSnapshot, store.getSnapshot);
   const [now] = useState(() => new Date());
   const today = localDate(now);
-  const week = parseWeekNumber(id);
+  const pack = PACKS.find((candidate) => candidate.id === id);
 
   const model = useMemo(
     () =>
       weekModel({
-        pack: PACKS.find((candidate) => candidate.id === id),
+        pack,
         state,
         today,
         packs: PACKS,
         articles: ARTICLES,
       }),
-    [id, state, today],
+    [pack, state, today],
   );
 
   const openLink = useCallback((url: string) => {
@@ -76,7 +76,10 @@ export default function WeekScreen() {
     });
 
     return {
-      onBack: () => router.push("/today"),
+      onBack: () => {
+        if (router.canGoBack()) router.back();
+        else router.replace("/today");
+      },
       onDone: (step) => store.markDone(snapshot(step)),
       onSkip: (step, reason) => store.markSkipped(snapshot(step), reason ?? undefined),
       onLater: (step, days) => store.snooze(snapshot(step), addDays(today, days)),
@@ -118,13 +121,14 @@ export default function WeekScreen() {
     };
   }, [router, store, state.snoozed, model.packId, model.nav.nextId, today, openLink, share]);
 
-  if (week === null) {
+  if (!pack) {
     return (
       <Screen testID="screen-week-missing">
         <Heading level={1}>There is no week here</Heading>
-        <Body
-          muted
-        >{`Weeks run from ${FIRST_WEEK} to ${LAST_WEEK}, and every one of them is on the site too. Open Today for the week you are in.`}</Body>
+        <Body muted>
+          Every guide the product publishes is linked from Today. Open Today for the week you are
+          in.
+        </Body>
       </Screen>
     );
   }

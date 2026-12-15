@@ -4,6 +4,7 @@ import { useLocalSearchParams, useRouter } from "expo-router";
 import { Body, Heading, Screen } from "@ninetothree/ui-native";
 import { ReadArticle, type ReadHandlers } from "../../src/read-screen";
 import { readArticleView } from "../../src/read";
+import type { Href } from "../../src/routes";
 
 /** Slugs are lowercase and hyphenated, matching the web's /read/<slug>. */
 function slugOf(value: string | string[] | undefined): string | null {
@@ -20,7 +21,7 @@ export default function ReadScreen() {
   const openHref = useCallback(
     (href: string) => {
       const [path, hash] = href.split("#");
-      router.push(hash ? `${path}?at=${encodeURIComponent(hash)}` : (path ?? href));
+      router.push((hash ? `${path}?at=${encodeURIComponent(hash)}` : (path ?? href)) as Href);
     },
     [router],
   );

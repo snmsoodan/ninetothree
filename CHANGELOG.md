@@ -9,6 +9,27 @@ changelog written after the fact from memory is a changelog nobody can trust.
 
 ## Unreleased
 
+### The app runs on an iPhone simulator and an Android emulator (#179)
+
+- Both debug builds launch and walk the real screens from bundled content:
+  Today (Week 28), Week (Done/Undo, Pin/Unpin), Library, Shelf, Together,
+  Settings, Sign in and Safety, on an iPhone 18 Pro simulator (iOS 27.0) and a
+  `Pixel_8_API_36` emulator. `EVIDENCE.md` §89 records each screen and the
+  limits.
+- A cold launch with no link now goes to `/` so the boot gate runs, instead of
+  landing on Today's loading state; explicit `/today` links are preserved.
+- The week route takes pack ids (`/week/pregnancy-w28`), matching the web's
+  contract, and answers an unknown id with "There is no week here". Back
+  returns to the previous screen instead of stacking a second Today.
+- Sign-in renders with no Google client id for the current platform instead of
+  throwing in the provider hook; the button resolves like a closed sheet.
+  Android still hides Apple by design.
+- `apps/mobile`'s `ios` and `android` scripts now run `expo run:ios` /
+  `expo run:android`; generated `ios/`, `android/` and `.expo/` are ignored.
+- Not proved: onboarding (#157) is still a skeleton, so the walks seed a
+  returning-parent state; no real Google/Apple sign-in round trip; no physical
+  device or foldable posture; no store screenshots or icon.
+
 ### The store artefacts are generated from one file, and CI reads it (#162)
 
 - `apps/mobile/store/store.json` is the only place the identifiers, the

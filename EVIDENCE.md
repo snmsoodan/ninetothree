@@ -3506,3 +3506,82 @@ believe.
 ## 88. How this file is maintained
 
 Every implementation PR adds a section recording what it built, what it tested, and what it could not test. A PR that changes a cited fact must update the source in `CONTENT_LIBRARY.md` and the row in section 3 of this file in the same commit. A PR that cannot verify something says so here rather than leaving it implied.
+
+## 89. The app runs on an iPhone simulator and an Android emulator (issue #179)
+
+**One platform at a time, as asked.** iOS first, then Android. Each was
+prebuilt, compiled, installed and walked by hand, with the walk driven by
+`adb`/`simctl` automation rather than a person holding a phone. Debug builds
+need Metro on port 8081 (`adb reverse` on Android; the simulator shares the
+host network on iOS). The generated `ios/`, `android/` and `.expo/`
+directories are ignored and recreated by Expo prebuild.
+
+**iOS.** `expo prebuild` generated the Xcode project and CocoaPods install;
+`xcodebuild` built the `NinetoThree` scheme for an iPhone 18 Pro simulator
+(iOS 27.0, `CODE_SIGNING_ALLOWED=NO`), and the app installed and launched.
+An XCUITest walkthrough, added ad hoc to the generated (untracked) Xcode
+project, passed with `** TEST SUCCEEDED **`: 1 test, 67.687 s, 0 failures,
+11 screenshots. `xcodebuild` then waited 600 s for `simctl diagnose` to time
+out before finalising the result bundle; the test result itself was already
+successful. On the seeded returning-parent state (due 2027-03-08, pregnant),
+the walk saw: Today with Week 28, "0 of 3", Open this week, Recalls and Worth
+knowing, and five tabs; the Week 28 detail; Done changing to Undo and Today
+showing "1 of 3"; Pin changing to Unpin; Library; Shelf; Together's sign-in
+prompt; Settings; Sign in with "Continue with Google" and "Continue with
+Apple"; and Safety with 911, Poison Control and 988. A fresh install with no
+stored state lands on the Welcome onboarding screen.
+
+**Android.** `./gradlew assembleDebug` finished `BUILD SUCCESSFUL in 5m 13s`
+(519 tasks) and produced a 245 MB debug APK. It was installed on a headless
+`Pixel_8_API_36` emulator (API 36). A fresh launch showed the same Welcome
+onboarding skeleton; `run-as` seeded the same returning-parent keys into
+AsyncStorage's SQLite `RKStorage`, and a relaunch showed Today with Week 28,
+"0 of 3". The walk then saw: Week 28; Done → Undo and Pin → Unpin with both
+states saved; Today at "1 of 3"; Library; Shelf with the pinned item;
+Together asking for sign-in; Settings; Sign in showing only "Continue with
+Google" (Apple is hidden on Android by design, §83); and Safety with 911,
+Poison Control, 988 and the PSI Helpline. Eleven screenshots were captured
+with `adb exec-out screencap` and read back by OCR; they are test artefacts,
+not committed.
+
+**Three defects found and fixed.**
+
+1. **A cold launch with no link landed on Today's loading state.** `+native-intent`
+   routed a blank or root launch to `/today`, which skips the boot gate that
+   decides between onboarding and Today. Now `ninetothree:///` and `/` go to
+   `/` (the boot gate), an explicit `/today` link is preserved, and an unknown
+   link still goes to `/today`. `src/native-intent.test.ts` has five cases
+   covering those paths.
+2. **The week route disagreed with the web's contract.** The phone expected
+   `/week/24`; every link the product builds uses the pack id, so a tapped
+   week did not resolve. `routes.ts` now validates pack ids against
+   `PACK_INDEX`, `weekHref(id)` builds `/week/<id>`, and `parseIncomingUrl`
+   rejects an unknown id. `[id].tsx` looks the pack up by id and shows
+   `screen-week-missing` when absent. Back from a week also used to push a
+   second Today onto the stack; it now goes back when it can and replaces
+   otherwise. The route tests cover every pack id and reject numeric and
+   unknown ids.
+3. **Sign-in crashed while rendering with no Google client id.** Expo's
+   `useIdTokenAuthRequest` throws when the current platform's client id is
+   unset; the earlier claim that such a build renders and cancels quietly was
+   not true. The hook is now chosen once per bundle: the real one when a client
+   id exists, a null-returning one otherwise, so the sign-in screen renders and
+   the button resolves like a closed sheet. `src/auth-providers.test.tsx` is
+   the regression test.
+
+**What the tests prove.** The mobile suite is 37 files and 464 tests, with
+coverage of 99.36% statements, 91.48% branches, 95.41% functions and 99.36%
+lines; lint and typecheck are clean. Both platform walks exercised the real
+bundled content, store adapter, route table and screens, not mocks.
+
+**What it does not prove.** Onboarding cannot be completed yet: it is the
+deliberate skeleton from #157, so both walks seeded a returning-parent state to
+reach Today. No real Google or Apple sign-in round trip happened, because no
+`EXPO_PUBLIC_GOOGLE_*_CLIENT_ID` is configured in this environment and the
+button resolves null; Apple's sheet was not completed either. Neither platform
+was run on a physical device or in a folded posture, and the emulator has no
+real hinge. Only debug builds against Metro were exercised, not release builds.
+The XCUITest target lives in generated `ios/` and is not committed. No push
+notification was delivered (there are no APNs/FCM credentials, §86). No store
+screenshots or app icon were produced; `SCREENSHOTS.md` remains a capture
+brief (§87).
