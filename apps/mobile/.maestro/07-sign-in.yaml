@@ -1,0 +1,41 @@
+appId: com.ninetothree.app
+name: Sign in offers Google, and Apple on iOS only
+tags:
+  - smoke
+---
+- stopApp
+- launchApp
+- extendedWaitUntil:
+    visible:
+      id: "screen-today"
+    timeout: 60000
+- waitForAnimationToEnd:
+    timeout: 10000
+- runFlow:
+    file: subflows/open-tab.yaml
+    env:
+      TAB: settings
+      SCREEN: settings
+- tapOn:
+    id: "settings-account"
+- extendedWaitUntil:
+    visible:
+      id: "screen-signin"
+    timeout: 15000
+- assertVisible:
+    id: "sign-in-google"
+- assertVisible: "Continue with Google"
+- runFlow:
+    when:
+      platform: iOS
+    commands:
+      - assertVisible:
+          id: "sign-in-apple"
+      - assertVisible: "Continue with Apple"
+- runFlow:
+    when:
+      platform: Android
+    commands:
+      - assertNotVisible:
+          id: "sign-in-apple"
+      - assertNotVisible: "Continue with Apple"

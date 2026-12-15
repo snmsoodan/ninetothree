@@ -364,6 +364,10 @@ decision.
   #157, so the runs seed a returning-parent state to reach Today; and no
   Google or Apple client ids are configured, so sign-in renders and resolves
   null without a real round trip. Evidence: `EVIDENCE.md` §89.
+- Maestro flows now automate both native walks (§16, `EVIDENCE.md` §91), but the same
+  limits apply: onboarding is seeded, sign-in resolves without a real round trip, and
+  only debug builds on a simulator/emulator have run. CI runs the Android flow set
+  only; iOS is local-only. Maestro Cloud cannot seed and has not been run.
 - No store submission has been made: `eas.json` and the store artefacts are
   written and machine-checked, but there is no EAS account, no signing
   certificate and no app icon. `apps/mobile/store/SCREENSHOTS.md` is a capture
@@ -446,3 +450,62 @@ asset this issue could not generate; `app.json` has no `icon` key, so Expo falls
 back to its placeholder rather than shipping a fake one.
 
 ---
+
+---
+
+## 16. Native UX tests (Maestro)
+
+`apps/mobile/.maestro/` holds eight Maestro 2.14.0 flows, the same files for iOS and Android.
+They cover the returning-parent walk on both platforms: Today at Week 28 with nothing settled,
+the week pack's Done → Undo, Pin → Shelf → Unpin, Library search and filters, Together's
+signed-out state into Sign in (Google always, Apple on iOS only), Settings scrolling to erase,
+and Safety with 911, Poison Control and 988. `config.yaml` lists the flows, but Maestro ignores
+that order when given a directory, so the runners pass the files in order (`01`–`08`).
+
+Onboarding is still the skeleton from #157, so every flow starts from a seeded returning parent.
+`scripts/e2e/seed-returning-parent.mjs` writes the same two AsyncStorage keys the app writes
+(`ninetothree.v1`, `ninetothree.onboarded`) with due date = today + 84 days, which boots straight
+into Today at Week 28. On iOS it updates `RCTAsyncLocalStorage_V1/manifest.json`; on Android it
+writes AsyncStorage's SQLite `databases/RKStorage` with `PRAGMA user_version = 1`. Seed before a
+suite, and install a debug build that can reach Metro on port 8081:
+
+```bash
+# iOS simulator (booted by default, or pass the UDID)
+pnpm --filter @ninetothree/mobile e2e:ios B9E127BC-5933-4059-9910-FF456ECB8E21
+
+# Android emulator (default emulator-5554, or pass the serial; sets adb reverse itself)
+pnpm --filter @ninetothree/mobile e2e:android emulator-5554
+
+# Seed only
+pnpm --filter @ninetothree/mobile e2e:seed:ios
+pnpm --filter @ninetothree/mobile e2e:seed:android
+```
+
+Without a device argument, `run-ios.sh` uses the first booted simulator that has
+the app installed, and `run-android.sh` uses `emulator-5554`. The scripts
+resolve Maestro from `MAESTRO_BIN`, then `maestro` on `PATH`, then
+`~/.maestro/bin/maestro`; install it with `curl -Ls https://get.maestro.mobile.dev | bash`.
+A local full run takes about 3½ minutes per platform. Each flow stops and relaunches the app,
+so a failure leaves hierarchies and screenshots under `~/.maestro/tests/<timestamp>/<flow>/`.
+
+**The iOS simulator drops the first synthetic tap after a cold launch.** App-side logs showed
+no `tabPress` event when a tab tap was ignored, while isolated taps passed 5/5 and the same tap
+succeeded on retry. `subflows/open-tab.yaml` therefore retries a tab tap (up to three times)
+until that tab's `screen-*` testID is visible. If a flow still fails, read the hierarchy — do not
+assume the retry hid an app bug.
+
+**CI** runs the Android job (`native-ux` in `.github/workflows/ci.yml`): it generates the
+Android project, builds the debug APK, installs Maestro 2.14.0, starts Metro, boots an API 36
+`pixel_6` x86_64 emulator, installs the APK and calls `scripts/e2e/run-android.sh`. The iOS
+suite is local-only because GitHub's macOS runners do not offer nested virtualization for a
+practical simulator run at this cost; the exact local command is the `e2e:ios` line above.
+
+**Maestro Cloud** (`pnpm --filter @ninetothree/mobile e2e:cloud <app-binary> [device]`, with
+`MAESTRO_CLOUD_API_KEY`) uploads the same flows. Cloud installs the binary fresh and offers no
+shell, so the local seed cannot run there: against a stock build the flows stop at
+`screen-today` until onboarding (#157) can be completed by a flow. The script was not run here
+because no Cloud API key is configured.
+
+**Not covered:** onboarding (#157) is a skeleton; no real Google/Apple sign-in round trip; no
+physical device or folded posture; no push delivery; debug builds served by Metro only, not
+release builds. See `EVIDENCE.md` §91.

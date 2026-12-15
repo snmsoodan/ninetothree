@@ -21,7 +21,12 @@
     "typecheck": "tsc --noEmit",
     "test": "vitest run --coverage",
     "store": "node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON --experimental-strip-types store/index.ts",
-    "store:check": "node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON --experimental-strip-types store/index.ts --check"
+    "store:check": "node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON --experimental-strip-types store/index.ts --check",
+    "e2e:seed:ios": "node --disable-warning=ExperimentalWarning scripts/e2e/seed-returning-parent.mjs --platform ios",
+    "e2e:seed:android": "node --disable-warning=ExperimentalWarning scripts/e2e/seed-returning-parent.mjs --platform android",
+    "e2e:ios": "bash scripts/e2e/run-ios.sh",
+    "e2e:android": "bash scripts/e2e/run-android.sh",
+    "e2e:cloud": "bash scripts/e2e/run-cloud.sh"
   },
   "dependencies": {
     "@expo/vector-icons": "^15.0.0",

@@ -1,0 +1,59 @@
+appId: com.ninetothree.app
+name: Pin a step, find it on the Shelf, then unpin it
+tags:
+  - smoke
+---
+- stopApp
+- launchApp
+- extendedWaitUntil:
+    visible:
+      id: "screen-today"
+    timeout: 60000
+- waitForAnimationToEnd:
+    timeout: 10000
+- tapOn: "Open this week"
+- extendedWaitUntil:
+    visible:
+      id: "screen-week-head"
+    timeout: 30000
+- scrollUntilVisible:
+    element:
+      id: "screen-week-pin-w28-glucose"
+    direction: DOWN
+- tapOn:
+    id: "screen-week-pin-w28-glucose"
+- scrollUntilVisible:
+    element: "Back to this week"
+    direction: UP
+- tapOn: "Back to this week"
+- extendedWaitUntil:
+    visible:
+      id: "screen-today"
+    timeout: 15000
+- runFlow:
+    file: subflows/open-tab.yaml
+    env:
+      TAB: shelf
+      SCREEN: shelf
+- assertVisible:
+    id: "shelf-pin-w28-glucose"
+- tapOn:
+    id: "shelf-filter"
+- inputText: "zzzz"
+- hideKeyboard
+- assertVisible:
+    id: "shelf-no-match"
+- tapOn:
+    id: "shelf-clear"
+- assertVisible:
+    id: "shelf-pin-w28-glucose"
+- scrollUntilVisible:
+    element:
+      id: "shelf-unpin-w28-glucose"
+    direction: DOWN
+- tapOn:
+    id: "shelf-unpin-w28-glucose"
+- assertNotVisible:
+    id: "shelf-pin-w28-glucose"
+- assertVisible:
+    id: "shelf-empty-cta"

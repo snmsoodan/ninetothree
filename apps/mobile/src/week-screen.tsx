@@ -386,7 +386,12 @@ function StepCard({
         <View style={{ flexDirection: "row", alignItems: "center", gap: theme.space[2] }}>
           {step.priorityLabel ? <Badge tone="clay">{step.priorityLabel}</Badge> : null}
           <View style={{ flexGrow: 1 }} />
-          <PinButton pinned={step.pinned} subject={step.title} onPress={onPin} />
+          <PinButton
+            pinned={step.pinned}
+            subject={step.title}
+            onPress={onPin}
+            testID={`${testID}-pin-${step.id}`}
+          />
         </View>
 
         <Pressable onPress={onToggle} accessibilityRole="button" accessibilityLabel={step.title}>
@@ -471,17 +476,19 @@ function StepCard({
             <Body size="sm" muted>
               {step.statusLabel ?? ""}
             </Body>
-            <Button variant="quiet" size="sm" onPress={onUndo}>
+            <Button variant="quiet" size="sm" onPress={onUndo} testID={`${testID}-undo-${step.id}`}>
               Undo
             </Button>
           </>
         ) : (
           <>
-            <Button onPress={onDone}>Done</Button>
-            <Button variant="secondary" onPress={onSkip}>
+            <Button onPress={onDone} testID={`${testID}-done-${step.id}`}>
+              Done
+            </Button>
+            <Button variant="secondary" onPress={onSkip} testID={`${testID}-skip-${step.id}`}>
               Skip
             </Button>
-            <Button variant="quiet" onPress={onLater}>
+            <Button variant="quiet" onPress={onLater} testID={`${testID}-later-${step.id}`}>
               Later
             </Button>
           </>

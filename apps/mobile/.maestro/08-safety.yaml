@@ -1,0 +1,33 @@
+appId: com.ninetothree.app
+name: Safety has 911, Poison Control and 988 within a scroll
+tags:
+  - smoke
+---
+- stopApp
+- launchApp
+- extendedWaitUntil:
+    visible:
+      id: "screen-today"
+    timeout: 60000
+- waitForAnimationToEnd:
+    timeout: 10000
+- tapOn:
+    id: "help-now"
+- extendedWaitUntil:
+    visible:
+      id: "screen-safety"
+    timeout: 15000
+- assertVisible:
+    id: "safety-cta"
+- assertVisible:
+    id: "number-call-911"
+- scrollUntilVisible:
+    element:
+      id: "number-call-poison-control"
+    direction: DOWN
+- scrollUntilVisible:
+    element:
+      id: "number-call-988"
+    direction: DOWN
+- assertVisible:
+    id: "number-call-988"

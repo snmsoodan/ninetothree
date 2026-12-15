@@ -1,0 +1,25 @@
+appId: com.ninetothree.app
+name: Today opens on week 28 with nothing settled
+tags:
+  - smoke
+---
+- stopApp
+- launchApp
+- extendedWaitUntil:
+    visible:
+      id: "screen-today"
+    timeout: 60000
+- waitForAnimationToEnd:
+    timeout: 10000
+- assertVisible:
+    id: "today-week"
+- assertVisible: "Week 28"
+- assertVisible: ".*0 of 3.*"
+- scrollUntilVisible:
+    element:
+      id: "today-pins"
+    direction: DOWN
+- scrollUntilVisible:
+    element:
+      id: "today-progress"
+    direction: DOWN

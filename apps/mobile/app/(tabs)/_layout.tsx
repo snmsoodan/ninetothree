@@ -40,6 +40,7 @@ export default function TabsLayout() {
           options={{
             title: tab.label,
             tabBarAccessibilityLabel: tab.label,
+            tabBarButtonTestID: `tab-${tab.name}`,
             tabBarIcon: ({ color, size }) => (
               <Feather name={tab.icon} size={size} color={String(color)} />
             ),
