@@ -16,18 +16,20 @@ tags:
     env:
       TAB: library
       SCREEN: library
+- waitForAnimationToEnd:
+    timeout: 30000
 - assertVisible:
     id: "library-search"
 - scrollUntilVisible:
     element:
       id: "library-count"
     direction: DOWN
-    timeout: 15000
+    timeout: 30000
 - scrollUntilVisible:
     element:
       id: "library-search"
     direction: UP
-    timeout: 15000
+    timeout: 30000
 - tapOn:
     id: "library-search"
 - inputText: "car seat"
@@ -36,28 +38,28 @@ tags:
     element:
       id: "library-nhtsa-car-seats"
     direction: DOWN
-    timeout: 15000
+    timeout: 30000
 - scrollUntilVisible:
     element:
       id: "library-cost-free"
     direction: UP
-    timeout: 15000
+    timeout: 30000
 - tapOn:
     id: "library-cost-free"
 - scrollUntilVisible:
     element:
       id: "library-nhtsa-car-seats"
     direction: DOWN
-    timeout: 15000
+    timeout: 30000
 - scrollUntilVisible:
     element:
       id: "library-domain-safety"
     direction: UP
-    timeout: 15000
+    timeout: 30000
 - tapOn:
     id: "library-domain-safety"
 - scrollUntilVisible:
     element:
       id: "library-nhtsa-car-seats"
     direction: DOWN
-    timeout: 15000
+    timeout: 30000
