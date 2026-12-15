@@ -3661,11 +3661,20 @@ made both suites stable across repeated runs. This is a harness workaround,
 not a navigation fix; if a flow still fails, its hierarchy should be read
 before assuming the app is fine.
 
+**CI run.** The GitHub-hosted `ubuntu-latest` runner has no accessible
+hardware accelerator by default, so the first `native-ux` run (49618918901)
+let `android-emulator-runner` pass `-accel off` and Android Emulator 37.3.10
+refused to start (`Software CPU emulation (-accel off) is not supported`). The
+workflow now enables `/dev/kvm` with a udev rule and passes `-no-snapshot`. On
+run 49627032286 the job passed: emulator booted in about 1m36s, all **8/8**
+flows passed in 8m17s (Today 54s, Week 1m19s, Shelf 1m44s, Library 2m2s,
+Together 33s, Settings 42s, Sign in 34s, Safety 28s), job total 26m52s. Each
+run builds the debug APK from scratch (~25m); the job timeout is 45 minutes.
+
 **Limits.** Onboarding is the #157 skeleton, so every run is seeded; no real
 Google or Apple sign-in round trip happened (no client ids configured); only
 debug builds against Metro ran, not release builds; no physical device, folded
-posture or push delivery; CI's Android job was added and is verified on the
-PR's own run, while the iOS suite is local-only because GitHub's macOS runners
-do not offer nested virtualization for a practical simulator run. The Maestro
-Cloud runner was not executed (no API key) and, by design, cannot seed local
-storage, so a stock build stops at onboarding until #157 is complete.
+posture or push delivery. The iOS suite is local-only because GitHub's macOS
+runners do not offer nested virtualization for a practical simulator run. The
+Maestro Cloud runner was not executed (no API key) and, by design, cannot seed
+local storage, so a stock build stops at onboarding until #157 is complete.

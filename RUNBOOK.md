@@ -495,10 +495,13 @@ until that tab's `screen-*` testID is visible. If a flow still fails, read the h
 assume the retry hid an app bug.
 
 **CI** runs the Android job (`native-ux` in `.github/workflows/ci.yml`): it generates the
-Android project, builds the debug APK, installs Maestro 2.14.0, starts Metro, boots an API 36
-`pixel_6` x86_64 emulator, installs the APK and calls `scripts/e2e/run-android.sh`. The iOS
-suite is local-only because GitHub's macOS runners do not offer nested virtualization for a
-practical simulator run at this cost; the exact local command is the `e2e:ios` line above.
+Android project, builds the debug APK, installs Maestro 2.14.0, starts Metro, enables `/dev/kvm`
+(the runner has no accessible accelerator otherwise, and emulator 37.3.10 refuses `-accel off`),
+boots an API 36 `pixel_6` x86_64 emulator with `-no-snapshot`, installs the APK and calls
+`scripts/e2e/run-android.sh`. The job timeout is 45 minutes; the first full build takes about
+25 minutes and the emulator and flows about 10. The iOS suite is local-only because GitHub's macOS
+runners do not offer nested virtualization for a practical simulator run at this cost; the exact
+local command is the `e2e:ios` line above.
 
 **Maestro Cloud** (`pnpm --filter @ninetothree/mobile e2e:cloud <app-binary> [device]`, with
 `MAESTRO_CLOUD_API_KEY`) uploads the same flows. Cloud installs the binary fresh and offers no
