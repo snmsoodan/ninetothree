@@ -3585,3 +3585,26 @@ The XCUITest target lives in generated `ios/` and is not committed. No push
 notification was delivered (there are no APNs/FCM credentials, §86). No store
 screenshots or app icon were produced; `SCREENSHOTS.md` remains a capture
 brief (§87).
+
+## 90. An FDA 401 is a bot wall, not a broken link (issue #185)
+
+**What happened.** The Links job on PR #184 failed twice on two `www.fda.gov`
+recall URLs. The GitHub-hosted runner received a `401`; the same two URLs
+return `200` from a laptop. `scripts/check-links.mjs` already treated a `403`
+or `429` from a host in `BOT_PROTECTED` as a bot wall, and `www.fda.gov` was
+already on that list, but a `401` fell through to `broken`.
+
+**What changed.** `classify()` now returns `bot-protected` for a `401` from a
+host in `BOT_PROTECTED`. A `401` from any other host is still `broken`, and a
+`404`/`410` keeps its existing rule (bot-protected hosts are "verify by hand",
+everything else fails).
+
+**What was checked.** `node scripts/check-links.mjs` locally: **299 links
+checked, none broken, none moved**, 6 bot-protected links listed to verify by
+hand. The Links job on this PR is the run that exercises the `401` branch,
+because the laptop still receives `200` for both FDA URLs.
+
+**What it does not prove.** `classify()` has no unit test of its own — the
+script has no test file — so the change is covered by the live link check, not
+by a fixture. A bot-protected host is still expected to be opened by hand now
+and then; the list is a "verify" list, not a pass.

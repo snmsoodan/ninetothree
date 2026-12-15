@@ -345,6 +345,7 @@ function classify(url, result) {
   if (result.status === 404 || result.status === 410) {
     return BOT_PROTECTED.has(new URL(url).host) ? "bot-protected" : "broken";
   }
+  if (result.status === 401 && BOT_PROTECTED.has(new URL(url).host)) return "bot-protected";
   if (result.status === 403 || result.status === 429) return "bot-protected";
   return "broken";
 }

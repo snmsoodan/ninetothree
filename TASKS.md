@@ -479,6 +479,7 @@ ordered issues so each slice is independently testable:
 | 161 | Push from the pack                                          | native-only delivery — merged |
 | 162 | Store readiness                                             | native-only — merged          |
 | 179 | The app on a simulator and an emulator                      | verification — merged         |
+| 185 | The link checker treats an FDA 401 as a bot wall            | verification — merged         |
 
 Issues 147–160 are merged: the token exchange, the token source, the machine,
 the primitives, the shell, every screen a parent reads, the device's own sign-in,
@@ -490,6 +491,11 @@ then ran the app on an iPhone simulator and an Android emulator and fixed the
 three defects that first run found: cold-launch routing, the week's pack-id
 route contract and Back stack, and Google sign-in rendering without a client
 id (`EVIDENCE.md` §89).
+
+Issue #185 unblocked CI for the UX-testing work: the link checker now treats
+a `401` from a bot-protected host (`www.fda.gov` on a GitHub runner) as a bot
+wall rather than a broken link, while a `401` from any other host still fails
+(`EVIDENCE.md` §90).
 
 158–160 make the three clients agree; 161–162 extend the phone alone. 161–162
 are marked "not parity" on purpose: the web has no push channel and no store, so
