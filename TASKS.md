@@ -483,6 +483,7 @@ ordered issues so each slice is independently testable:
 | 181 | Native UX coverage: Maestro flows on iOS and Android        | verification — merged         |
 | 188 | A connect timeout or TLS hiccup is not a broken link        | verification — merged         |
 | 190 | A 503 maintenance page is not a broken link                 | verification — merged         |
+| 182 | Phone WebKit, Pixel, visual and story interaction UX        | verification — merged         |
 
 Issues 147–160 are merged: the token exchange, the token source, the machine,
 the primitives, the shell, every screen a parent reads, the device's own sign-in,
@@ -514,6 +515,14 @@ retries is now "could not be checked" (so `mambaby.com`'s maintenance page no
 longer failed every branch, including `main`), while 500, 502 and 504 still
 fail a pull request and the weekly `--strict` run still fails on a 503
 (`EVIDENCE.md` §93).
+
+Issue #182 extended the web browser UX suite (the other half of the UX-testing
+work): the journey and accessibility tests now also run on iPhone 14 WebKit
+and Pixel 7 Chromium viewports, nine key screens have pixel baselines per OS,
+and Storybook gained interaction tests for Dialog, the help drawer, Tabs,
+Checkbox, RadioGroup and Toast. It fixed two defects the wider run found:
+focus return for a controlled `Dialog`, and a double navigation when
+onboarding finishes (`EVIDENCE.md` §94).
 
 158–160 make the three clients agree; 161–162 extend the phone alone. 161–162
 are marked "not parity" on purpose: the web has no push channel and no store, so

@@ -362,7 +362,9 @@ decision.
 - Stripe is a verified seam, not a live integration: there are no credentials, so no subscription
   has ever been charged.
 - No email transport configured in this environment; sign-in links print to stderr.
-- Only Chromium is exercised end to end. Safari and Firefox are unverified.
+- Only Chromium, WebKit (phone viewport) and Chromium at a Pixel viewport are exercised end to
+  end. Firefox, Mobile Safari on a real iPhone and Chrome on a real Android device are unverified
+  (§17).
 - The iOS and Android apps have run on an iPhone 18 Pro simulator (iOS 27.0)
   and a `Pixel_8_API_36` emulator, as debug builds served by Metro. No physical
   device, release build or foldable posture has been exercised. Two things
@@ -518,3 +520,73 @@ because no Cloud API key is configured.
 **Not covered:** onboarding (#157) is a skeleton; no real Google/Apple sign-in round trip; no
 physical device or folded posture; no push delivery; debug builds served by Metro only, not
 release builds. See `EVIDENCE.md` §91.
+
+---
+
+## 17. Web browser UX tests
+
+The web suite lives in `apps/web/e2e` and runs with Playwright against a real
+`next build` + `next start` (and `http-server` on `storybook-static` for
+Stories). CI's **End to end** job installs Chromium and WebKit and runs the
+first four projects below; the **Storybook** job runs the fifth.
+
+| Project         | Engine / viewport                  | What it runs                     |
+| --------------- | ---------------------------------- | -------------------------------- |
+| `chromium`      | Desktop Chrome                     | journey, a11y, sign-in, evidence |
+| `mobile-iphone` | WebKit, iPhone 14, touch           | journey, a11y                    |
+| `mobile-pixel`  | Chromium, Pixel 7, touch           | journey, a11y                    |
+| `visual`        | Chromium, 390×844, pinned settings | `visual.spec.ts`, nine screens   |
+| `storybook`     | Desktop Chrome against Storybook   | stories + interaction tests      |
+| `no-js`         | Chromium with JavaScript disabled  | `nojs.spec.ts`                   |
+
+```bash
+# From the repo root, after `pnpm install` and `pnpm --filter @ninetothree/web exec playwright install chromium webkit`
+pnpm --filter @ninetothree/web exec playwright test \
+  --project=chromium --project=mobile-iphone --project=mobile-pixel --project=visual
+pnpm --filter @ninetothree/web exec playwright test --project=storybook
+```
+
+### 17.1 Visual baselines
+
+- A snapshot file is named `<screen>-visual-<platform>.png`, so macOS and Linux
+  each have their own baseline under `apps/web/e2e/visual.spec.ts-snapshots/`.
+- The `visual` project pins clock (`2026-12-15T12:00:00-08:00`), viewport
+  `390×844`, `deviceScaleFactor: 1`, `en-US`, `America/Los_Angeles`, light
+  scheme, reduced motion and `animations: "disabled"`, with
+  `maxDiffPixelRatio: 0.002`.
+- **Never widen the tolerance to make a diff pass.** If an intended UI change
+  moves pixels, regenerate the baseline for the affected screenshot on that
+  OS: `... playwright test --project=visual --update-snapshots` on macOS, and
+  on Linux by generating on the CI runner (the committed Linux baselines were
+  produced by a temporary push-triggered workflow that runs the `visual`
+  project and uploads the snapshots as an artifact, then deleted — a
+  workflow must exist on the default branch before `gh workflow run` can
+  invoke it).
+- A new OS (e.g. Windows) needs its own baselines before it can run `visual`.
+
+### 17.2 Phone viewports
+
+- `mobile-iphone` uses WebKit, `mobile-pixel` uses Chromium with touch; both
+  run `journey.spec.ts` and `a11y.spec.ts` only, to keep the E2E job bounded.
+- Keyboard tests use `tabKey(browserName)` from `e2e/helpers.ts`: WebKit on
+  macOS needs `Alt+Tab` to reach buttons because Safari skips them unless full
+  keyboard access is on. Do not replace it with a raw `Tab`.
+- WebKit reports a cancelled link prefetch as a page error; specs that watch
+  `pageerror` wait for `networkidle` before navigating on.
+
+### 17.3 Story interactions
+
+`storybook.spec.ts` walks every story for render, styling and axe violations
+and has explicit interaction tests for Dialog focus return and Escape/Close,
+the help drawer, Tabs (click and arrow keys), Checkbox, RadioGroup and Toast.
+Add a story and the walk picks it up; add a new interactive primitive and add
+its interaction test beside the existing ones.
+
+### 17.4 What these tests do not cover
+
+- No physical iPhone or Android device and no real Safari: WebKit on Linux or
+  macOS is close to Mobile Safari but not the same.
+- Axe finds rule violations, not confusing copy or bad screen-reader output.
+- No moderated usability session or real-parent study has been run.
+- Visual snapshots are per OS and per pinned environment; they catch layout
+  regressions, not design quality.
