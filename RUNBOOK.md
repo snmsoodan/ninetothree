@@ -105,10 +105,12 @@ pnpm lighthouse:mobile          # the phone budget
 that block non-browser clients. Those are expected to be 403s, **not** expected to be ignored: open
 them by hand. The list is currently four hosts, named in the check output.
 
-A host on that list can also answer 404 for a page that exists — `fda.gov` returned 403 for seventy
-of its URLs and 404 for two of them in one run, and all seventy-two answer 200 in a browser. So a
-404 from one of those hosts is reported as "verify by hand" too, after one retry. A 404 from any
-other host still fails the check, because there it means what it says.
+A host on that list can also answer 401 or 404 for a page that exists — `fda.gov` returned 403 for
+seventy of its URLs and 404 for two of them in one run, all seventy-two answer 200 in a browser,
+and it has since answered 401 to a GitHub runner on two URLs that still answer 200 from a laptop.
+So a 401 from a listed host is reported as "bot-protected", and a 404 from one is reported as
+"verify by hand" after one retry. A 401 or 404 from any other host still fails the check, because
+there it means what it says.
 
 A host that never answers is a third list — "could not be checked from here" — and it does not fail
 a pull request, because a site having a bad afternoon is not a link we broke. `pnpm links:check --

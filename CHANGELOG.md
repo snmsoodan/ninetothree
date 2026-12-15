@@ -9,6 +9,15 @@ changelog written after the fact from memory is a changelog nobody can trust.
 
 ## Unreleased
 
+### The link checker treats an FDA 401 as a bot wall (#185)
+
+- `scripts/check-links.mjs` classified a `401` from a `BOT_PROTECTED` host as
+  `broken`, so the Links job failed on two `www.fda.gov` recall URLs that
+  answer `200` in a browser and had started answering `401` to the GitHub
+  runner. A `401` from a listed host is now `bot-protected`, like `403` and
+  `429`; a `401` from any other host still fails. `EVIDENCE.md` §90 records
+  the local run (299 links, none broken).
+
 ### The app runs on an iPhone simulator and an Android emulator (#179)
 
 - Both debug builds launch and walk the real screens from bundled content:
