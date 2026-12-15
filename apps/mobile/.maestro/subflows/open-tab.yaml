@@ -1,0 +1,13 @@
+appId: com.ninetothree.app
+---
+# The iOS simulator occasionally drops the first synthetic tap right after a
+# cold launch, so retry the tab tap until its screen is on-screen.
+- retry:
+    maxRetries: 3
+    commands:
+      - tapOn:
+          id: "tab-${TAB}"
+      - extendedWaitUntil:
+          visible:
+            id: "screen-${SCREEN}"
+          timeout: 5000

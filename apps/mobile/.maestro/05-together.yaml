@@ -1,0 +1,32 @@
+appId: com.ninetothree.app
+name: Together shows the signed-out state and opens sign-in
+tags:
+  - smoke
+---
+- stopApp
+- launchApp
+- extendedWaitUntil:
+    visible:
+      id: "screen-today"
+    timeout: 60000
+- waitForAnimationToEnd:
+    timeout: 10000
+- runFlow:
+    file: subflows/open-tab.yaml
+    env:
+      TAB: together
+      SCREEN: together
+- extendedWaitUntil:
+    visible:
+      id: "together-state-signed-out"
+    timeout: 15000
+- assertVisible:
+    id: "together-sign-in"
+- tapOn:
+    id: "together-sign-in"
+- extendedWaitUntil:
+    visible:
+      id: "screen-signin"
+    timeout: 15000
+- assertVisible:
+    id: "sign-in-google"

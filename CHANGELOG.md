@@ -18,6 +18,28 @@ changelog written after the fact from memory is a changelog nobody can trust.
   `429`; a `401` from any other host still fails. `EVIDENCE.md` §90 records
   the local run (299 links, none broken).
 
+### Native UX flows run on iOS and Android (#181)
+
+- Eight Maestro 2.14.0 flows in `apps/mobile/.maestro/` cover the returning
+  parent from a cold launch: Today at Week 28, the week pack's Done/Undo and
+  Pin/Unpin, Shelf filters and empty states, Library search and filters,
+  Together's signed-out state into Sign in (Google on both platforms, Apple on
+  iOS only), Settings, and Safety's 911, Poison Control and 988. Every step is
+  addressed by an existing `testID`; the week's step actions and tab buttons
+  gained ids where none existed.
+- `scripts/e2e/seed-returning-parent.mjs` writes the app's two storage keys
+  straight into an iOS simulator's AsyncStorage manifest or an Android
+  emulator's SQLite store, so the flows start at Week 28 while onboarding
+  remains the #157 skeleton.
+- Runnable scripts (`e2e:ios`, `e2e:android`, `e2e:cloud`) and a `native-ux`
+  CI job that builds the debug APK and runs the suite on an API 36 emulator.
+  Both platforms passed 8/8 twice; iOS is local-only because of macOS runner
+  cost. `EVIDENCE.md` §91 records the runs, the intermittent simulator tap
+  drop and the retry helper that handles it.
+- Not proved: no real Google/Apple sign-in round trip, no physical device or
+  folded posture, no push, debug builds only, and Maestro Cloud was not run
+  (no API key; cloud cannot seed local storage).
+
 ### The app runs on an iPhone simulator and an Android emulator (#179)
 
 - Both debug builds launch and walk the real screens from bundled content:

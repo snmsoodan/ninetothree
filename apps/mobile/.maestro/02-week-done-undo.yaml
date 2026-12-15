@@ -1,0 +1,46 @@
+appId: com.ninetothree.app
+name: Week pack marks a step done and undoes it
+tags:
+  - smoke
+---
+- stopApp
+- launchApp
+- extendedWaitUntil:
+    visible:
+      id: "screen-today"
+    timeout: 60000
+- waitForAnimationToEnd:
+    timeout: 10000
+- tapOn: "Open this week"
+- extendedWaitUntil:
+    visible:
+      id: "screen-week-head"
+    timeout: 30000
+- assertVisible: "Week 28"
+- scrollUntilVisible:
+    element:
+      id: "screen-week-done-w28-glucose"
+    direction: DOWN
+    timeout: 15000
+- tapOn:
+    id: "screen-week-done-w28-glucose"
+- assertVisible:
+    id: "screen-week-undo-w28-glucose"
+- scrollUntilVisible:
+    element:
+      id: "screen-week-progress"
+    direction: UP
+- assertVisible: ".*1 of 3.*"
+- scrollUntilVisible:
+    element:
+      id: "screen-week-undo-w28-glucose"
+    direction: DOWN
+- tapOn:
+    id: "screen-week-undo-w28-glucose"
+- assertVisible:
+    id: "screen-week-done-w28-glucose"
+- scrollUntilVisible:
+    element:
+      id: "screen-week-progress"
+    direction: UP
+- assertVisible: ".*0 of 3.*"

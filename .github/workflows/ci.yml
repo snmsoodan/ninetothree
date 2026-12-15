@@ -241,3 +241,86 @@ jobs:
             .lighthouseci
             .lighthouseci-mobile
           retention-days: 7
+
+  native-ux:
+    name: Native UX (Android)
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    env:
+      EXPO_NO_TELEMETRY: "1"
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: pnpm/action-setup@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: pnpm
+
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 21
+
+      - name: Install
+        run: pnpm install --frozen-lockfile
+
+      - name: Generate the Android project
+        run: CI=1 pnpm --filter @ninetothree/mobile exec expo prebuild --platform android --no-install
+
+      - name: Build the debug APK
+        working-directory: apps/mobile/android
+        run: ./gradlew assembleDebug --no-daemon
+
+      - name: Install Maestro
+        run: |
+          curl -Ls https://github.com/mobile-dev-inc/maestro/releases/download/cli-2.14.0/maestro.zip -o /tmp/maestro.zip
+          mkdir -p "$HOME/.maestro"
+          unzip -q /tmp/maestro.zip -d /tmp/maestro-unpacked
+          cp -R /tmp/maestro-unpacked/maestro/. "$HOME/.maestro/"
+          echo "$HOME/.maestro/bin" >> "$GITHUB_PATH"
+
+      # Debug builds load their JS from Metro; the emulator reaches it through
+      # `adb reverse`, which run-android.sh sets up before seeding and running.
+      - name: Start Metro
+        run: |
+          cd apps/mobile
+          CI=1 nohup pnpm exec expo start --port 8081 > /tmp/metro.log 2>&1 &
+          for _ in $(seq 1 60); do
+            if curl -fsS http://localhost:8081/status >/dev/null; then exit 0; fi
+            sleep 2
+          done
+          cat /tmp/metro.log
+          exit 1
+
+      - name: Enable KVM for the Android emulator
+        run: |
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
+          sudo udevadm control --reload-rules
+          sudo udevadm trigger --name-match=kvm
+
+      - name: Run Maestro on an Android emulator
+        uses: reactivecircus/android-emulator-runner@v2
+        with:
+          api-level: 36
+          target: google_apis
+          arch: x86_64
+          profile: pixel_6
+          disable-animations: true
+          emulator-options: -no-snapshot -no-window -gpu swiftshader_indirect -no-audio -no-boot-anim
+          script: |
+            adb install -r apps/mobile/android/app/build/outputs/apk/debug/app-debug.apk
+            serial="$(adb get-serialno)"
+            bash apps/mobile/scripts/e2e/run-android.sh "$serial"
+
+      - name: Upload Maestro artifacts
+        if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: maestro-android
+          path: |
+            ~/.maestro/tests
+            /tmp/metro.log
+          if-no-files-found: ignore
+          retention-days: 7

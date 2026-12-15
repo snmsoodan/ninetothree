@@ -3608,3 +3608,73 @@ because the laptop still receives `200` for both FDA URLs.
 script has no test file — so the change is covered by the live link check, not
 by a fixture. A bot-protected host is still expected to be opened by hand now
 and then; the list is a "verify" list, not a pass.
+
+---
+
+## 91. Native UX flows on iOS and Android (issue #181)
+
+**What was built.** Eight Maestro 2.14.0 flows under `apps/mobile/.maestro/`
+(`01-today` through `08-safety`), shared by both platforms, walking the
+returning parent: a cold launch on Today at Week 28 with "0 of 3" pins and
+progress; the week pack's Done then Undo; Pin → Shelf → filter → Unpin;
+Library search and domain/free filters; Together's signed-out state into Sign
+in (Google always, Apple only on iOS); Settings down to erase; and Safety's
+911, Poison Control and 988 numbers. Flows use existing `testID`s;
+`week-screen.tsx` gained per-step pin/undo/done/skip/later ids and the tab bar
+gained `tab-<name>` ids.
+
+`scripts/e2e/seed-returning-parent.mjs` seeds a returning parent with due date
+today + 84 days by writing the app's two AsyncStorage keys (`ninetothree.v1`,
+`ninetothree.onboarded`) directly: iOS's `RCTAsyncLocalStorage_V1/manifest.json`
+and Android's `databases/RKStorage` (`catalystLocalStorage`, with
+`PRAGMA user_version = 1`). `scripts/e2e/run-ios.sh`, `run-android.sh` and
+`run-cloud.sh` resolve the device and Maestro binary, seed, and run the eight
+flows in order; package scripts expose them as `e2e:ios`, `e2e:android` and
+`e2e:cloud`. `.github/workflows/ci.yml` gained a `native-ux` job: prebuild
+Android, build the debug APK, install Maestro 2.14.0, start Metro, boot an API
+36 `pixel_6` x86_64 emulator, install the APK and call `run-android.sh`.
+
+**Results.**
+
+- **iOS** — iPhone 15 Pro simulator `B9E127BC-5933-4059-9910-FF456ECB8E21`
+  (iOS 17.2), debug build `/tmp/ntt-ios-derived/.../NinetoThree.app`, Metro on
+  8081, Maestro 2.14.0. Two consecutive full runs after the final flow edit
+  passed **8/8** each (3m15s and 3m21s); per-flow times about 14s, 39s, 28s,
+  45s, 13s, 38s, 14s and 10s.
+- **Android** — `Pixel_8_API_36` emulator (`emulator-5554`), debug APK
+  `apps/mobile/android/app/build/outputs/apk/debug/app-debug.apk`, Metro
+  reached through `adb reverse tcp:8081 tcp:8081`. Two consecutive full runs
+  passed **8/8** each (3m29s and 3m30s); per-flow times about 13s, 34s, 32s,
+  1m2s, 10s, 35s, 11s and 13s.
+- The flow runner scripts were exercised end to end against the same
+  devices: `pnpm --filter @ninetothree/mobile e2e:android` passed **8/8** in
+  3m26s, and `e2e:ios` auto-picked the booted simulator with the app installed
+  and passed **8/8** in 3m14s.
+
+**A simulator tap drop, not an app bug.** After a cold launch, Maestro's
+synthetic tap on a tab sometimes never fired React Navigation's `tabPress`.
+Temporary `console.log` calls in `app/(tabs)/_layout.tsx` (removed) showed no
+event and no pathname change on the failing runs, while isolated tab probes
+passed 5/5, and Metro showed no error. `subflows/open-tab.yaml` wraps the tap
+and its `screen-*` wait in Maestro's `retry` command (`maxRetries: 3`), which
+made both suites stable across repeated runs. This is a harness workaround,
+not a navigation fix; if a flow still fails, its hierarchy should be read
+before assuming the app is fine.
+
+**CI run.** The GitHub-hosted `ubuntu-latest` runner has no accessible
+hardware accelerator by default, so the first `native-ux` run (49618918901)
+let `android-emulator-runner` pass `-accel off` and Android Emulator 37.3.10
+refused to start (`Software CPU emulation (-accel off) is not supported`). The
+workflow now enables `/dev/kvm` with a udev rule and passes `-no-snapshot`. On
+run 49627032286 the job passed: emulator booted in about 1m36s, all **8/8**
+flows passed in 8m17s (Today 54s, Week 1m19s, Shelf 1m44s, Library 2m2s,
+Together 33s, Settings 42s, Sign in 34s, Safety 28s), job total 26m52s. Each
+run builds the debug APK from scratch (~25m); the job timeout is 45 minutes.
+
+**Limits.** Onboarding is the #157 skeleton, so every run is seeded; no real
+Google or Apple sign-in round trip happened (no client ids configured); only
+debug builds against Metro ran, not release builds; no physical device, folded
+posture or push delivery. The iOS suite is local-only because GitHub's macOS
+runners do not offer nested virtualization for a practical simulator run. The
+Maestro Cloud runner was not executed (no API key) and, by design, cannot seed
+local storage, so a stock build stops at onboarding until #157 is complete.

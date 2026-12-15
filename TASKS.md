@@ -480,6 +480,7 @@ ordered issues so each slice is independently testable:
 | 162 | Store readiness                                             | native-only — merged          |
 | 179 | The app on a simulator and an emulator                      | verification — merged         |
 | 185 | The link checker treats an FDA 401 as a bot wall            | verification — merged         |
+| 181 | Native UX coverage: Maestro flows on iOS and Android        | verification — merged         |
 
 Issues 147–160 are merged: the token exchange, the token source, the machine,
 the primitives, the shell, every screen a parent reads, the device's own sign-in,
@@ -490,7 +491,10 @@ one file and checked on every pull request. All sixteen are merged. Issue #179
 then ran the app on an iPhone simulator and an Android emulator and fixed the
 three defects that first run found: cold-launch routing, the week's pack-id
 route contract and Back stack, and Google sign-in rendering without a client
-id (`EVIDENCE.md` §89).
+id (`EVIDENCE.md` §89). Issue #181 then wrote eight Maestro flows covering the
+same returning-parent walk on iOS and Android, with a seed script, local
+runners, a Maestro Cloud runner and an Android CI job; both suites passed 8/8
+twice (`EVIDENCE.md` §91).
 
 Issue #185 unblocked CI for the UX-testing work: the link checker now treats
 a `401` from a bot-protected host (`www.fda.gov` on a GitHub runner) as a bot

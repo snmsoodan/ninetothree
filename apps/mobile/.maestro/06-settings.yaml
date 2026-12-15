@@ -1,0 +1,66 @@
+appId: com.ninetothree.app
+name: Settings shows every row on a scrolling screen
+tags:
+  - smoke
+---
+- stopApp
+- launchApp
+- extendedWaitUntil:
+    visible:
+      id: "screen-today"
+    timeout: 60000
+- waitForAnimationToEnd:
+    timeout: 10000
+- runFlow:
+    file: subflows/open-tab.yaml
+    env:
+      TAB: settings
+      SCREEN: settings
+- assertVisible:
+    id: "settings-account"
+- scrollUntilVisible:
+    element:
+      id: "settings-status"
+    direction: DOWN
+- scrollUntilVisible:
+    element:
+      id: "settings-humour"
+    direction: DOWN
+- scrollUntilVisible:
+    element:
+      id: "settings-email"
+    direction: DOWN
+- scrollUntilVisible:
+    element:
+      id: "settings-push"
+    direction: DOWN
+- scrollUntilVisible:
+    element:
+      id: "settings-frequency"
+    direction: DOWN
+- scrollUntilVisible:
+    element:
+      id: "settings-paused"
+    direction: DOWN
+- scrollUntilVisible:
+    element:
+      id: "settings-contrast"
+    direction: DOWN
+- scrollUntilVisible:
+    element:
+      id: "settings-motion"
+    direction: DOWN
+- scrollUntilVisible:
+    element:
+      id: "settings-letters"
+    direction: DOWN
+- scrollUntilVisible:
+    element:
+      id: "settings-history"
+    direction: DOWN
+- scrollUntilVisible:
+    element:
+      id: "settings-erase"
+    direction: DOWN
+- assertVisible:
+    id: "settings-erase"

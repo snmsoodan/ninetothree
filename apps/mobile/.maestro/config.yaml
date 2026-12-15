@@ -1,0 +1,15 @@
+# Maestro workspace for the native UX suite.
+#
+# Every flow runs against a seeded returning parent at week 28. The seed is
+# written before Maestro launches the app; see scripts/e2e/seed-returning-parent.mjs
+# and RUNBOOK.md. Flows are listed explicitly so a run is deterministic on every
+# platform instead of following filesystem order.
+flows:
+  - "01-today.yaml"
+  - "02-week-done-undo.yaml"
+  - "03-pin-shelf.yaml"
+  - "04-library.yaml"
+  - "05-together.yaml"
+  - "06-settings.yaml"
+  - "07-sign-in.yaml"
+  - "08-safety.yaml"
