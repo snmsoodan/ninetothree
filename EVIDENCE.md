@@ -3678,3 +3678,35 @@ posture or push delivery. The iOS suite is local-only because GitHub's macOS
 runners do not offer nested virtualization for a practical simulator run. The
 Maestro Cloud runner was not executed (no API key) and, by design, cannot seed
 local storage, so a stock build stops at onboarding until #157 is complete.
+
+---
+
+## 92. A connect timeout or TLS hiccup is not a broken link (issue #188)
+
+**What was wrong.** `scripts/check-links.mjs` read only `error.message` — always
+"fetch failed" for an undici network error — when deciding whether a failure
+was silent, and retried with curl only for a hand-written `dropped` set.
+Undici puts the real reason in `error.cause`; a connect timeout
+(`UND_ERR_CONNECT_TIMEOUT`, "Connect Timeout Error") or a TLS handshake error
+therefore fell through to `unreachable` and failed the Links job. On #187
+three consecutive Links runs failed on a different pair of hosts each time
+(`bradleymethod.com`, `daddyup.app`; the middle run also caught a real 500 from
+`mambaby.com`), and all of them answered 200 from a laptop and from the next
+run.
+
+**The change.** The error detail now includes the cause message and code.
+Dropped sockets, timeouts and TLS handshake failures are treated as
+transient: the URL is retried with curl (first as a browser, then as curl), and
+if curl fails too it is reported as "could not be checked from here" instead
+of failing the pull request. A refused connection or a missing name is still a
+real dead link. A 5xx still fails a pull request: the host did answer, and it
+said its own page was broken — `mambaby.com` was returning a database error
+from its origin and recovered within minutes. The printed reason now carries
+the cause (`fetch failed: Connect Timeout Error`), so the next failure is
+diagnosable from the log.
+
+**What it does not prove.** The script has no unit test of its own, so this is
+covered by the local run (299 links, none broken, none moved, 6 bot-protected)
+and by the next Links CI run, not by a fixture. The weekly `--strict` run still
+fails on a URL that never answered, so a host that stays down for a week is
+still opened by a person.
