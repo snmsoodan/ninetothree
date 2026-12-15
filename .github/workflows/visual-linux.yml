@@ -1,7 +1,8 @@
 name: Visual baselines (temporary)
 
 on:
-  workflow_dispatch:
+  push:
+    branches: [ux-web-qa]
 
 jobs:
   visual:
