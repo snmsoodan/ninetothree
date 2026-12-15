@@ -124,7 +124,10 @@ closed", which the check read as a dead domain — the Links job failed on `main
 early November for it. Those URLs are retried once with `curl`, first with the browser user agent
 and then with curl's own, because the two groups are opposite: one hangs up on Node, the other hangs
 up on anything that claims to be Chrome from a client that is not. A socket that survives both is
-reported as "could not be checked" and does not fail a pull request.
+reported as "could not be checked" and does not fail a pull request. A connect timeout or a TLS
+handshake failure on the runner (`error.cause` is `UND_ERR_CONNECT_TIMEOUT` or a certificate code) is
+the same kind of transient failure and follows the same path (#188). A 5xx is not in that list: the
+host answered, and it said the page is broken.
 
 If a link moved, replace it with the same document, not a similar-sounding one. If the document is
 gone, the claim that cited it goes too — see [§11](#11-a-clinical-error).

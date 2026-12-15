@@ -481,6 +481,7 @@ ordered issues so each slice is independently testable:
 | 179 | The app on a simulator and an emulator                      | verification — merged         |
 | 185 | The link checker treats an FDA 401 as a bot wall            | verification — merged         |
 | 181 | Native UX coverage: Maestro flows on iOS and Android        | verification — merged         |
+| 188 | A connect timeout or TLS hiccup is not a broken link        | verification — merged         |
 
 Issues 147–160 are merged: the token exchange, the token source, the machine,
 the primitives, the shell, every screen a parent reads, the device's own sign-in,
@@ -500,6 +501,12 @@ Issue #185 unblocked CI for the UX-testing work: the link checker now treats
 a `401` from a bot-protected host (`www.fda.gov` on a GitHub runner) as a bot
 wall rather than a broken link, while a `401` from any other host still fails
 (`EVIDENCE.md` §90).
+
+Issue #188 followed the same thread: a connect timeout or TLS handshake error
+on the GitHub runner read as a broken link because the checker only looked at
+`error.message`. Those transient failures are now retried with curl and then
+reported as "could not be checked" instead of failing a pull request
+(`EVIDENCE.md` §92).
 
 158–160 make the three clients agree; 161–162 extend the phone alone. 161–162
 are marked "not parity" on purpose: the web has no push channel and no store, so

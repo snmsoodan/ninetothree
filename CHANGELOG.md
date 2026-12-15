@@ -9,6 +9,15 @@ changelog written after the fact from memory is a changelog nobody can trust.
 
 ## Unreleased
 
+### A connect timeout or TLS hiccup is not a broken link (#188)
+
+- `scripts/check-links.mjs` now classifies a dropped socket, a connect
+  timeout and a TLS handshake failure as transient, reads the real reason from
+  `error.cause` and retries the URL once with curl before giving up. If curl
+  fails too the URL is reported as "could not be checked from here" rather
+  than failing a pull request; a refused connection or missing name is still a
+  dead link, and a 5xx still fails. `EVIDENCE.md` §92.
+
 ### The link checker treats an FDA 401 as a bot wall (#185)
 
 - `scripts/check-links.mjs` classified a `401` from a `BOT_PROTECTED` host as

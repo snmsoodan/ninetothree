@@ -248,20 +248,25 @@ async function probeOnce(url) {
     const name = error instanceof Error ? error.name : "";
     const message = error instanceof Error ? error.message : String(error);
     const cause = error instanceof Error && error.cause instanceof Error ? error.cause : null;
+    const detail = `${message} ${cause?.message ?? ""} ${cause?.code ?? ""}`;
     // An abort is our own timer, or the CDN giving up. A refused connection
     // or a missing name is the domain being gone, which is a real dead link.
-    // A closed socket is neither: it is the other end hanging up, and it is
-    // worth asking a different client before calling the page dead.
-    const dropped = /other side closed|econnreset|socket hang up|und_err_socket/i.test(
-      `${message} ${cause?.message ?? ""} ${cause?.code ?? ""}`,
-    );
-    if (dropped) {
+    // A closed socket, a connect timeout or a TLS handshake failure is
+    // neither: the runner had a bad connection, and it is worth asking a
+    // different client before calling the page dead.
+    const dropped = /other side closed|econnreset|socket hang up|und_err_socket/i.test(detail);
+    const transient =
+      dropped || /timeout|timed?\s?out|etimedout|certificate|cert_|tls|ssl|handshake/i.test(detail);
+    if (transient) {
       const second = probeWithCurl(url);
       if (second) return second;
     }
-    const silent =
-      dropped || name === "AbortError" || /abort|timed?\s?out|eai_again|econnreset/i.test(message);
-    return { status: 0, error: message, silent };
+    const silent = transient || name === "AbortError" || /abort|eai_again/i.test(detail);
+    return {
+      status: 0,
+      error: cause?.message ? `${message}: ${cause.message}` : message,
+      silent,
+    };
   } finally {
     clearTimeout(timer);
   }
