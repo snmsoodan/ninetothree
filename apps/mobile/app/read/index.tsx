@@ -8,13 +8,14 @@ import { useMemo } from "react";
 import { useRouter } from "expo-router";
 import { ReadIndex, type ReadHandlers } from "../../src/read-screen";
 import { readIndexView } from "../../src/read";
+import type { Href } from "../../src/routes";
 
 export default function ReadIndexScreen() {
   const router = useRouter();
   const model = useMemo(() => readIndexView(), []);
 
   const handlers: ReadHandlers = {
-    onOpenHref: (href) => router.push(href),
+    onOpenHref: (href) => router.push(href as Href),
     onOpenUrl: () => undefined,
     onCall: () => undefined,
     onBack: () => router.back(),

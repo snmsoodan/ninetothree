@@ -364,6 +364,14 @@ keep true, not a placeholder. The icon and the screenshots are the two assets
 this repository still owes the stores, and both need a simulator — see
 `EVIDENCE.md` §87.
 
+**The first simulator and emulator run happened (#179).** The app was built and
+walked on an iPhone 18 Pro simulator (iOS 27.0) and a `Pixel_8_API_36` emulator,
+fixing cold-launch routing, the week's pack-id route contract and Google
+sign-in rendering with no client id. The paragraphs above that say "no
+simulator has run" describe the state at the time of each issue; what is still
+unphotographed is the store set, the app icon, a physical device and a folded
+posture. `EVIDENCE.md` §89 has the walks and the limits.
+
 ## 8. Cost, and what could go wrong
 
 | Work                                                                               | Size      | Risk                                                                     |

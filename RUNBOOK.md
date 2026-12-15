@@ -355,15 +355,18 @@ decision.
   has ever been charged.
 - No email transport configured in this environment; sign-in links print to stderr.
 - Only Chromium is exercised end to end. Safari and Firefox are unverified.
-- The iOS and Android apps are built but have never run on a device or a
-  simulator: no Xcode licence is accepted and no Android SDK is installed. Their
-  route, storage and boot tests run in Node, which proves behaviour and not
-  pixels. Issue #159 (parity harness) and #160 (foldables, tested) are where a
-  device is required.
+- The iOS and Android apps have run on an iPhone 18 Pro simulator (iOS 27.0)
+  and a `Pixel_8_API_36` emulator, as debug builds served by Metro. No physical
+  device, release build or foldable posture has been exercised. Two things
+  still stop a real end-to-end walkthrough: onboarding is the skeleton from
+  #157, so the runs seed a returning-parent state to reach Today; and no
+  Google or Apple client ids are configured, so sign-in renders and resolves
+  null without a real round trip. Evidence: `EVIDENCE.md` §89.
 - No store submission has been made: `eas.json` and the store artefacts are
   written and machine-checked, but there is no EAS account, no signing
   certificate and no app icon. `apps/mobile/store/SCREENSHOTS.md` is a capture
-  brief, not six screenshots, because capturing one needs a simulator (§15).
+  brief, not six screenshots, because capturing one has not been done yet
+  (§15.4).
 
 ---
 
@@ -431,11 +434,13 @@ provider, not at build time.
 
 ### 15.4 Screenshots and the icon
 
-There is no simulator here, so `SCREENSHOTS.md` is a brief: six scenes, the
-screen each is taken from, the overlay headline and sub, and both stores'
-required pixel sizes. Capture them on a machine with Xcode or an Android SDK,
-then put the PNGs in the console by hand. The app icon does not exist yet and is
-the one asset this issue could not generate; `app.json` has no `icon` key, so
-Expo falls back to its placeholder rather than shipping a fake one.
+A simulator and an emulator are available on this machine and the app launches
+on both (`EVIDENCE.md` §89), but `SCREENSHOTS.md` is still a brief: six scenes,
+the screen each is taken from, the overlay headline and sub, and both stores'
+required pixel sizes. Capture them on a seeded returning-parent build for each
+platform — onboarding cannot be completed until #157 is filled in — then put
+the PNGs in the console by hand. The app icon does not exist yet and is the one
+asset this issue could not generate; `app.json` has no `icon` key, so Expo falls
+back to its placeholder rather than shipping a fake one.
 
 ---

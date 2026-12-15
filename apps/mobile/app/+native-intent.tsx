@@ -7,5 +7,13 @@
 import { parseIncomingUrl } from "../src/routes";
 
 export function redirectSystemPath({ path }: { path: string; initial: boolean }): string {
-  return parseIncomingUrl(path) ?? "/today";
+  const trimmed = path.trim();
+  // A cold launch with no link arrives as `ninetothree:///` (or `/` in tests).
+  // That is the front door, not a request for Today: `/` runs the boot gate so
+  // a new parent lands on onboarding instead of Today's loading state.
+  if (!trimmed) return "/";
+  const target = parseIncomingUrl(trimmed);
+  if (target === null) return "/today";
+  if (target === "/today" && !/\/today\/?$/i.test(trimmed.split(/[?#]/)[0] ?? "")) return "/";
+  return target;
 }

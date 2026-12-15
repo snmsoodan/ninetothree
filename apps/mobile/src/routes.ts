@@ -1,33 +1,32 @@
 /**
  * The route table, in one place, because a deep link is a promise.
  *
- * Every path here is the same string the web server serves: /today, /week/24,
- * /library, /read/sleep. That is deliberate and it is the cheapest kind of
+ * Every path here is the same string the web server serves: /today,
+ * /week/pregnancy-w28, /library, /read/sleep. That is deliberate and it is the cheapest kind of
  * parity — a link texted to a parent opens the same page whether they tap it
  * on a laptop or a phone, and nothing has to be rewritten in between.
  */
+
+import { PACK_INDEX } from "@ninetothree/content/pack-index";
 
 /** The scheme registered in app.json, and the host the universal link uses. */
 export const SCHEME = "ninetothree";
 export const HOST = "ninetothree.com";
 
 /**
- * The weeks the product actually has, in one place.
+ * Whether a URL segment names a pack the product actually has.
  *
- * A link to `/week/3` is not a week before pregnancy and `/week/43` is not a
- * birthday; both are typos, and opening a blank week for one is worse than
- * saying the page is not here. The screen and the link parser both read this,
- * because a range written twice is a range that disagrees with itself.
+ * The web serves `/week/<pack id>` (for example `pregnancy-w28` or
+ * `infant-month-6`) and every screen in the app links with that same id. A
+ * link to a pack that does not exist is a typo, and opening a blank week for
+ * one is worse than saying the page is not here. The screen and the link
+ * parser both read the registry, because a list written twice is a list that
+ * disagrees with itself.
  */
-export const FIRST_WEEK = 4;
-export const LAST_WEEK = 42;
-
-/** A route segment as a week, or `null` when it is not one of ours. */
-export function parseWeekNumber(raw: string | string[] | undefined): number | null {
+export function isPackId(raw: string | string[] | undefined): boolean {
   const value = Array.isArray(raw) ? raw[0] : raw;
-  if (!value || !/^\d{1,2}$/.test(value)) return null;
-  const week = Number(value);
-  return week >= FIRST_WEEK && week <= LAST_WEEK ? week : null;
+  if (!value) return false;
+  return PACK_INDEX.some((pack) => pack.id === value);
 }
 
 export type TabName = "today" | "library" | "shelf" | "together" | "settings";
@@ -76,7 +75,7 @@ export type Href =
   | "/history"
   | "/onboarding"
   | "/signin"
-  | `/week/${number}`
+  | `/week/${string}`
   | `/read/${string}`;
 
 /** The stack screens that live outside the tabs, and their titles. */
@@ -94,7 +93,7 @@ export const STACK_SCREENS = [
 ] as const;
 
 /**
- * Which tab a path belongs to. `/week/24` lights "This week", which is the one
+ * Which tab a path belongs to. `/week/pregnancy-w28` lights "This week", which is the one
  * case where a screen is not its own tab — the same rule the web applies.
  */
 export function tabForPath(pathname: string): TabName | null {
@@ -110,7 +109,7 @@ export function tabForPath(pathname: string): TabName | null {
   return null;
 }
 
-export function weekHref(id: number): Href {
+export function weekHref(id: string): Href {
   return `/week/${id}`;
 }
 
@@ -131,8 +130,10 @@ export function appUrl(href: Href): string {
 /**
  * Turn any inbound link into a route this app can open, or `null`.
  *
- * Accepts `ninetothree://week/24`, `https://ninetothree.com/week/24`,
- * `https://www.ninetothree.com/week/24?utm=…` and a bare `/week/24`, and
+ * Accepts `ninetothree://week/pregnancy-w28`,
+ * `https://ninetothree.com/week/pregnancy-w28`,
+ * `https://www.ninetothree.com/week/pregnancy-w28?utm=…` and a bare
+ * `/week/pregnancy-w28`, and
  * refuses anything that is not one of those — a link from a stranger is not a
  * reason to open a screen. The web's marketing paths (`/`, `/privacy`,
  * `/terms`) map to `null` rather than to a missing route.
@@ -148,7 +149,7 @@ export function parseIncomingUrl(raw: string): Href | null {
   } else if (/^[a-z][a-z0-9+.-]*:\/\//i.test(trimmed)) {
     const scheme = trimmed.slice(0, trimmed.indexOf("://")).toLowerCase();
     if (scheme === SCHEME) {
-      // ninetothree://week/24 — the part after the scheme is the path, with no
+      // ninetothree://week/pregnancy-w28 — the scheme carries the path, with no
       // leading slash, and a triple-slash form yields an empty authority.
       path = `/${trimmed.slice(trimmed.indexOf("://") + 3).replace(/^\/+/, "")}`;
     } else if (scheme === "https" || scheme === "http") {
@@ -178,11 +179,8 @@ export function parseIncomingUrl(raw: string): Href | null {
   if (clean === "/appointments") return clean;
   if (clean === "/history" || clean === "/onboarding" || clean === "/signin") return clean;
 
-  const week = /^\/week\/(\d{1,3})$/.exec(clean);
-  if (week) {
-    const number = parseWeekNumber(week[1]);
-    return number === null ? null : weekHref(number);
-  }
+  const week = /^\/week\/([a-z0-9][a-z0-9-]{0,79})$/.exec(clean);
+  if (week) return isPackId(week[1]) ? weekHref(week[1]!) : null;
 
   const read = /^\/read\/([a-z0-9][a-z0-9-]{0,79})$/.exec(clean);
   if (read) return readHref(read[1]!);
