@@ -38,6 +38,7 @@ export async function onboard(page: Page): Promise<void> {
   }
   await page.getByRole("button", { name: "Show me" }).click();
   await expect(page).toHaveURL(/\/today$/);
+  await page.waitForLoadState("load");
 }
 
 /** Onboards, then signs in through the dev link the auth tests use. */
@@ -66,4 +67,15 @@ export async function gotoWeek(page: Page): Promise<string> {
   await page.goto("/week");
   await expect(page).toHaveURL(/\/week\/[a-z0-9-]+$/);
   return page.url();
+}
+
+/**
+ * How this browser reaches interactive controls from the keyboard.
+ *
+ * Safari (and so WebKit on a Mac) skips buttons with Tab until the system's
+ * full keyboard access is turned on; Option+Tab is its built-in way to reach
+ * everything. Chromium and WebKit on Linux reach every control with Tab.
+ */
+export function tabKey(browserName: string): string {
+  return browserName === "webkit" && process.platform === "darwin" ? "Alt+Tab" : "Tab";
 }

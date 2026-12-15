@@ -1,7 +1,7 @@
 "use client";
 
 import * as DialogPrimitive from "@radix-ui/react-dialog";
-import { useEffect, type ReactNode } from "react";
+import { useEffect, useRef, type ReactNode } from "react";
 import { cn } from "../cn";
 
 /**
@@ -49,6 +49,20 @@ export function Dialog({
 }: DialogProps) {
   useInertBackground(open);
 
+  // A controlled dialog is opened by a plain button, not Radix's Trigger, so
+  // Radix has no trigger to return focus to and dropping the dialog would
+  // leave a keyboard user on <body>. Remember what was focused as it opened
+  // and hand focus back when it closes.
+  const returnFocusRef = useRef<HTMLElement | null>(null);
+  const wasOpenRef = useRef(false);
+  if (open && !wasOpenRef.current && typeof document !== "undefined") {
+    const active = document.activeElement;
+    if (active instanceof HTMLElement && active !== document.body) {
+      returnFocusRef.current = active;
+    }
+  }
+  wasOpenRef.current = open;
+
   return (
     <DialogPrimitive.Root open={open} onOpenChange={onOpenChange}>
       <DialogPrimitive.Portal>
@@ -59,6 +73,13 @@ export function Dialog({
           )}
         />
         <DialogPrimitive.Content
+          onCloseAutoFocus={(event) => {
+            const target = returnFocusRef.current;
+            returnFocusRef.current = null;
+            if (!target?.isConnected) return;
+            event.preventDefault();
+            target.focus();
+          }}
           className={cn(
             "fixed left-1/2 top-1/2 z-50 w-[min(92vw,30rem)] -translate-x-1/2 -translate-y-1/2",
             // A dialog taller than the screen must scroll, or its confirm button

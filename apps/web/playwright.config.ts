@@ -14,8 +14,44 @@ export default defineConfig({
   projects: [
     {
       name: "chromium",
-      testIgnore: /storybook\.spec\.ts|nojs\.spec\.ts/,
+      testIgnore: /storybook\.spec\.ts|nojs\.spec\.ts|visual\.spec\.ts/,
       use: { ...devices["Desktop Chrome"] },
+    },
+    {
+      // A real iPhone viewport in WebKit: the engine and the touch/scroll
+      // behaviour a parent on iOS actually gets, not a narrowed Chrome.
+      name: "mobile-iphone",
+      testMatch: /(journey|a11y)\.spec\.ts/,
+      use: { ...devices["iPhone 14"] },
+    },
+    {
+      // The same walk on an Android-sized Chromium with touch enabled.
+      name: "mobile-pixel",
+      testMatch: /(journey|a11y)\.spec\.ts/,
+      use: { ...devices["Pixel 7"] },
+    },
+    {
+      // Pixel baselines for the key screens. Platform is part of the snapshot
+      // name, so each OS has its own committed baselines rather than one
+      // tolerance wide enough to hide a regression.
+      name: "visual",
+      testMatch: /visual\.spec\.ts/,
+      use: {
+        ...devices["Desktop Chrome"],
+        viewport: { width: 390, height: 844 },
+        deviceScaleFactor: 1,
+        locale: "en-US",
+        timezoneId: "America/Los_Angeles",
+        colorScheme: "light",
+        reducedMotion: "reduce",
+      },
+      expect: {
+        toHaveScreenshot: {
+          animations: "disabled",
+          caret: "hide",
+          maxDiffPixelRatio: 0.002,
+        },
+      },
     },
     {
       // The week has to be readable before any script runs. This project
