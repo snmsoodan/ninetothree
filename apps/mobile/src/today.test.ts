@@ -211,6 +211,15 @@ describe("todayModel", () => {
     }
   });
 
+  it("says all updates when the list fits under the limit", () => {
+    const full = model();
+    const updates = block(full.blocks, "updates");
+    const only = RECALLS.find((recall) => recall.id === updates.items[0]!.id);
+    if (!only) throw new Error("no matching recall");
+    const small = block(model({}, { recalls: [only] }).blocks, "updates");
+    expect(small.more).toBe("All updates");
+  });
+
   it("shows the first six pins and counts the rest", () => {
     const ids = Object.keys(ACTION_INDEX).slice(0, PIN_LIMIT + 2);
     const pins = ids.map((id, index) => ({
@@ -338,6 +347,12 @@ describe("todayModel", () => {
     );
   });
 
+  it("leaves out the minutes a persona suggestion did not give", () => {
+    const result = model({ dueDate: "2026-04-06", persona: "partner" });
+    const lens = block(result.blocks, "lens");
+    expect(lens.suggestions.some((suggestion) => suggestion.minutes === null)).toBe(true);
+  });
+
   it("gives every block a testID-able kind, one of each", () => {
     const all = kinds(
       model({}, { people: 2, jobs: [{ id: "j", title: "t", packTitle: null }] }).blocks,
@@ -391,6 +406,10 @@ describe("aheadOf", () => {
 
   it("answers null without a date", () => {
     expect(aheadOf(EMPTY_STATE, TODAY)).toBeNull();
+  });
+
+  it("answers null after the last pack", () => {
+    expect(aheadOf({ ...PREGNANT, dueDate: "2026-03-01" }, TODAY)).toBeNull();
   });
 });
 

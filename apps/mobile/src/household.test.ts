@@ -145,6 +145,18 @@ describe("createHousehold", () => {
     expect(fetch.mock.calls[1]![1].headers).toEqual({ authorization: "Bearer t0ken" });
   });
 
+  it("fails together on a server error, and refuses an unknown status before the wire", async () => {
+    const fetch = spy(response(500, { error: "nope" }));
+    const client = createHousehold({ fetch, baseUrl: BASE, token: "t0ken" });
+
+    expect(await client.together()).toEqual({ state: "failed" });
+    fetch.mockClear();
+
+    const bogus = "archived" as unknown as Parameters<typeof client.setJobStatus>[1];
+    expect(await client.setJobStatus("j1", bogus)).toBe(false);
+    expect(fetch).not.toHaveBeenCalled();
+  });
+
   it("reports a refused write as false rather than throwing", async () => {
     const client = createHousehold({
       fetch: spy(response(500, { error: "nope" })),

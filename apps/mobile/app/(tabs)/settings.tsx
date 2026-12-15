@@ -8,6 +8,7 @@
 import { useCallback, useMemo, useState, useSyncExternalStore } from "react";
 import { useRouter } from "expo-router";
 import { localDate } from "@ninetothree/domain";
+import { writeField } from "@ninetothree/rules";
 import { useAppStore } from "../../src/store-context";
 import { Settings, type SettingsHandlers } from "../../src/settings-screen";
 import { settingsModel } from "../../src/settings";
@@ -32,7 +33,7 @@ export default function SettingsScreen() {
     onPersona: (persona) => store.setPersona(persona),
     onHumour: (on) => store.setHumour(on),
     onProfile: (key, value) =>
-      store.updateProfile({ [key]: value } as Parameters<typeof store.updateProfile>[0]),
+      store.updateProfile(writeField(state.profile, key as keyof typeof state.profile, value)),
     onNotifications: (patch) => store.setNotifications(patch),
     onReading: (patch) => store.setReading(patch),
     onOpenHistory: () => router.push("/history"),

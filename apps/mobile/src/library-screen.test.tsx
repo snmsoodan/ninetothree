@@ -169,6 +169,21 @@ describe("Library", () => {
     }
   });
 
+  it("admits a commission on a link the model marks as affiliate", () => {
+    const base = build();
+    const section = base.sections.find((s) => s.links.length > 0);
+    if (!section) throw new Error("no links");
+    const link = { ...section.links[0]!, affiliate: true };
+    const model = {
+      ...base,
+      sections: base.sections.map((s) =>
+        s.type === section.type ? { ...s, links: [link, ...s.links.slice(1)] } : s,
+      ),
+    };
+    draw(model);
+    expect(screen.getAllByText(/We earn a commission/).length).toBeGreaterThan(0);
+  });
+
   it("keeps every card in one column on a phone", () => {
     const value = build();
     draw(value, undefined, windowFor("compact"));

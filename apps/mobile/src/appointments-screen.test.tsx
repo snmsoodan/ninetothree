@@ -105,6 +105,22 @@ describe("Appointments", () => {
     );
   });
 
+  it("starts an edit with empty extras when the appointment has none", () => {
+    const bare = { ...own, who: undefined, note: undefined };
+    draw({ appointments: [bare] });
+    fireEvent.click(screen.getByTestId("edit-own-1"));
+    expect(screen.getByTestId("draft-who")).toHaveValue("");
+    expect(screen.getByTestId("draft-note")).toHaveValue("");
+  });
+
+  it("starts an edit with empty extras from the past section too", () => {
+    const bare = { ...own, who: undefined, note: undefined, date: "2025-01-15" };
+    draw({ dueDate: "2025-01-01", appointments: [bare] });
+    fireEvent.click(screen.getByTestId("edit-own-1"));
+    expect(screen.getByTestId("draft-who")).toHaveValue("");
+    expect(screen.getByTestId("draft-note")).toHaveValue("");
+  });
+
   it("closes the sheet without saving", () => {
     const spies = draw();
     fireEvent.click(screen.getByTestId("add-appointment"));

@@ -155,6 +155,24 @@ describe("Settings", () => {
     expect(spies.onOpenHistory).toHaveBeenCalledTimes(1);
   });
 
+  it("draws options that carry no hint", () => {
+    const base = settingsModel(state(), TODAY);
+    const model = {
+      ...base,
+      persona: { ...base.persona, options: base.persona.options.map((o) => ({ ...o, hint: "" })) },
+      notify: {
+        ...base.notify,
+        frequencyOptions: base.notify.frequencyOptions.map((o) => ({ ...o, hint: "" })),
+      },
+    };
+    render(
+      <ThemeProvider mode="light">
+        <Settings model={model} handlers={handlers()} />
+      </ThemeProvider>,
+    );
+    expect(screen.getByRole("radio", { name: "I am the other parent" })).toBeTruthy();
+  });
+
   it("asks for a date first when there is none", () => {
     render(
       <ThemeProvider mode="light">

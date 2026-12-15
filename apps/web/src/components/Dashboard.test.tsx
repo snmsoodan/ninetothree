@@ -7,7 +7,11 @@ vi.mock("next/navigation", () => ({
 }));
 
 /** The household is a network read. Here it is a knob: alone, or shared. */
-const home = vi.hoisted(() => ({ members: 0 }));
+const home = vi.hoisted(() => ({
+  members: 0,
+  shared: [] as string[],
+  share: vi.fn().mockResolvedValue(undefined),
+}));
 
 vi.mock("@/lib/household", () => ({
   useHousehold: () => ({
@@ -15,16 +19,26 @@ vi.mock("@/lib/household", () => ({
       home.members > 0
         ? {
             members: Array.from({ length: home.members }, (_, i) => ({ id: `m${i}` })),
-            sharedItemIds: [],
+            sharedItemIds: home.shared,
           }
         : null,
-    share: vi.fn(),
+    share: home.share,
   }),
 }));
 
 import { PERSONA_LIGHT } from "@ninetothree/content/core";
+import { ACTION_INDEX } from "@ninetothree/content/action-index";
 import { Dashboard } from "./Dashboard";
-import { __resetForTests, completeOnboarding, setHumour, setPersona, subscribe } from "@/lib/store";
+import {
+  __resetForTests,
+  completeOnboarding,
+  setHumour,
+  setPersona,
+  setPinReminder,
+  subscribe,
+  togglePin,
+} from "@/lib/store";
+import { localDate } from "@/lib/reminders";
 
 function onboard(
   patch: { persona?: "parent" | "partner" | "grandparent" | "extended"; loss?: boolean } = {},
@@ -41,6 +55,8 @@ beforeEach(() => {
   window.localStorage.clear();
   __resetForTests();
   home.members = 0;
+  home.shared = [];
+  home.share.mockClear();
   // Hydration is a subscribe; the dashboard waits for it before rendering.
   subscribe(() => {});
 });
@@ -110,6 +126,46 @@ describe("Dashboard", () => {
       screen.getByRole("heading", { name: "The weekly guide is paused." }),
     ).toBeInTheDocument();
     expect(screen.queryByRole("link", { name: /Read this week in full/ })).not.toBeInTheDocument();
+  });
+
+  it("shows the household card and shares a pin when others share the dates", async () => {
+    onboard();
+    const action = Object.values(ACTION_INDEX).find((candidate) => candidate.title)!;
+    togglePin({
+      id: action.id,
+      title: action.title,
+      packId: "pregnancy-w28",
+      packTitle: "Week 28",
+    });
+    home.members = 2;
+    home.shared = [action.id];
+    const userEvent = (await import("@testing-library/user-event")).default.setup();
+    render(<Dashboard />);
+
+    expect(screen.getByText(/2 people share these dates/)).toBeInTheDocument();
+    await userEvent.click(screen.getByRole("button", { name: "Shared with your household" }));
+    expect(home.share).toHaveBeenCalledWith(
+      expect.objectContaining({ id: action.id, title: action.title }),
+      false,
+    );
+  });
+
+  it("lets a dated reminder be dismissed", async () => {
+    onboard();
+    const action = Object.values(ACTION_INDEX).find((candidate) => candidate.title)!;
+    togglePin({
+      id: action.id,
+      title: action.title,
+      packId: "pregnancy-w28",
+      packTitle: "Week 28",
+    });
+    setPinReminder(action.id, localDate(new Date()));
+    const userEvent = (await import("@testing-library/user-event")).default.setup();
+    render(<Dashboard />);
+
+    expect(screen.getByText("You asked to be reminded today.")).toBeInTheDocument();
+    await userEvent.click(screen.getByRole("button", { name: "Got it — today" }));
+    expect(screen.queryByText("You asked to be reminded today.")).not.toBeInTheDocument();
   });
 
   it("changes what the next render shows when the reader changes", () => {

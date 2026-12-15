@@ -63,6 +63,22 @@ describe("buildConfig", () => {
     expect(rows[0]!.n).toBe("0");
   });
 
+  it("creates a household of one when Auth.js creates a user", async () => {
+    const config = await buildConfig({});
+    const { sql } = await getDb();
+    const id = "11111111-1111-4111-8111-111111111111";
+    await sql.query("insert into users (id, email) values ($1, $2)", [id, "new@example.com"]);
+
+    await config.events!.createUser!({ user: { id } } as never);
+
+    const { rows } = await sql.query<{ role: string }>(
+      "select role from household_members where user_id = $1",
+      [id],
+    );
+    expect(rows).toEqual([{ role: "parent" }]);
+    await config.events!.createUser!({ user: {} } as never);
+  });
+
   it("allows a sign-in with no address without touching the table", async () => {
     const config = await buildConfig({});
 

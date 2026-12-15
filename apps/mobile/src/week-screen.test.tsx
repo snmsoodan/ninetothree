@@ -513,6 +513,46 @@ describe("Week", () => {
     expect(spies.onSkip).toHaveBeenCalledWith(expect.objectContaining({ id: first.id }), null);
   });
 
+  it("routes a lens step's open, undo, choice and long-read presses", () => {
+    const partner = build("postpartum-week-1", { ...EMPTY_STATE, persona: "partner" });
+    const original = partner.lens?.actions[0];
+    if (!partner.lens || !original) throw new Error("no authored lens action");
+    partner.lens = {
+      ...partner.lens,
+      actions: [
+        {
+          ...original,
+          detail: "The detail line",
+          status: "done",
+          statusLabel: null,
+          options: [
+            {
+              id: "lens-option",
+              label: "Choose this",
+              url: null,
+              detail: null,
+              cost: null,
+              note: null,
+            },
+          ],
+          readMore: { href: "/read/postpartum-mood", title: "Read the long note" },
+        },
+      ],
+    };
+    const { spies } = draw(partner);
+    const card = screen.getByTestId(`screen-week-step-${original.id}`);
+    fireEvent.click(within(card).getByText(original.title));
+    fireEvent.click(within(card).getByText("Undo"));
+    fireEvent.click(within(card).getByText("Choose this"));
+    fireEvent.click(within(card).getByText("Read the long note"));
+    expect(spies.onUndo).toHaveBeenCalledWith(expect.objectContaining({ id: original.id }));
+    expect(spies.onChooseOption).toHaveBeenCalledWith(
+      expect.objectContaining({ id: original.id }),
+      "lens-option",
+    );
+    expect(spies.onOpenRead).toHaveBeenCalledWith("/read/postpartum-mood");
+  });
+
   it("takes the whole later option straight to seven days from a lens", () => {
     const value = build("postpartum-week-1", { ...EMPTY_STATE, persona: "partner" });
     const actions = value.lens?.actions ?? [];
@@ -600,6 +640,55 @@ describe("Week", () => {
 
     expect(screen.getByTestId("screen-week-lens")).toBeTruthy();
     expect(screen.queryByText(value.lens.suggestions[0].title)).toBeTruthy();
+  });
+
+  it("draws a paused week with no notice words, and a step with no detail", () => {
+    const quiet = { ...build("pregnancy-w28"), status: "quiet" as const, quiet: null };
+    const view = draw(quiet);
+    expect(screen.getByTestId("screen-week")).toBeTruthy();
+    view.unmount();
+
+    const value = build("pregnancy-w28");
+    const step = value.steps[0]!;
+    value.steps = value.steps.map((s, index) => (index === 0 ? { ...s, detail: null } : s));
+    const { spies } = draw(value);
+    const card = screen.getByTestId(`screen-week-step-${step.id}`);
+    fireEvent.click(within(card).getByText(step.title));
+    fireEvent.click(within(card).getByText("Done"));
+    expect(spies.onDone).toHaveBeenCalledWith(
+      expect.objectContaining({ id: step.id, detail: null }),
+    );
+  });
+
+  it("prints an appointment with no who or note", () => {
+    const value = build("postpartum-week-1");
+    if (value.appointments.items.length === 0) throw new Error("no appointments");
+    const first = value.appointments.items[0]!;
+    value.appointments = {
+      ...value.appointments,
+      items: value.appointments.items.map((item, index) =>
+        index === 0 ? { ...item, who: null, note: null } : item,
+      ),
+    };
+    draw(value);
+    expect(screen.getByText(first.window)).toBeTruthy();
+  });
+
+  it("opens an option that links out without any extra detail", () => {
+    const value = build("pregnancy-w16");
+    const step = value.steps.find((candidate) => candidate.options.some((o) => o.url));
+    if (!step) throw new Error("no linked option");
+    const option = step.options.find((o) => o.url)!;
+    value.steps = value.steps.map((s) =>
+      s.id === step.id
+        ? { ...s, detail: null, options: s.options.map((o) => ({ ...o, detail: null })) }
+        : s,
+    );
+    const { spies } = draw(value);
+    const card = screen.getByTestId(`screen-week-step-${step.id}`);
+    fireEvent.click(within(card).getByText(step.title));
+    fireEvent.click(within(card).getByText(option.label));
+    expect(spies.onOpenLink).toHaveBeenCalledWith(option.url);
   });
 
   it("lets a parent change their mind about finishing the week", () => {

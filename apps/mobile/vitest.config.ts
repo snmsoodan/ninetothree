@@ -27,6 +27,7 @@ export default defineConfig({
     coverage: {
       provider: "v8",
       include: [
+        "app/**/*.{ts,tsx}",
         "src/household.ts",
         "src/routes.ts",
         "src/storage.ts",
@@ -60,13 +61,13 @@ export default defineConfig({
         "src/week-share.ts",
       ],
       /**
-       * Branches sit lower than the rest on purpose. The misses that remain are
-       * defensive arms in `today.ts` — a pack with no subtitle, an appointment
-       * with no note, a recall whose id is not in the curated list — and no pack
-       * in `@ninetothree/content` reaches them, so covering them would mean
-       * inventing content. `EVIDENCE.md` §77 records the gap.
+       * Locked to what the suite actually draws. The small number of misses
+       * left are defensive arms no shipped content reaches — a pack with no
+       * subtitle, an appointment with no note, an outbound search hit (the
+       * index only emits routes), and fallbacks in `read.ts`, `safety.ts`,
+       * `routes.ts` and `week.ts`. `EVIDENCE.md` §77 records the gap.
        */
-      thresholds: { statements: 95, branches: 91, functions: 95, lines: 95 },
+      thresholds: { statements: 99.9, branches: 96.5, functions: 99.6, lines: 99.9 },
     },
   },
 });

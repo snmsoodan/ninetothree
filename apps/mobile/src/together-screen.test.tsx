@@ -241,4 +241,36 @@ describe("Together", () => {
       "Being there is the whole job",
     );
   });
+
+  it("leaves out section copy a ready view does not have", () => {
+    const ready = togetherView({
+      state: "ready",
+      data: payload({ jobs: [], shared: [], appointments: [], week: null }),
+      formatDay: day,
+    });
+    const bare = {
+      ...ready,
+      help: null,
+      jobs: { ...ready.jobs, open: [], finished: [], empty: null, emptyBody: null },
+      shared: { ...ready.shared, lines: [], empty: null, emptyBody: null },
+      comingUp: { ...ready.comingUp, lines: [], empty: null, emptyBody: null },
+    };
+    render(
+      <ThemeProvider>
+        <Together model={bare} handlers={handlers()} />
+      </ThemeProvider>,
+    );
+    expect(screen.getByTestId("together-jobs")).toBeTruthy();
+    expect(screen.queryByTestId("together-help")).toBeNull();
+  });
+
+  it("renders a notice with no line", () => {
+    const notice = togetherView({ state: "failed", data: null, formatDay: day });
+    render(
+      <ThemeProvider>
+        <Together model={{ ...notice, line: null }} handlers={handlers()} />
+      </ThemeProvider>,
+    );
+    expect(screen.getByTestId("together-state-failed")).toBeTruthy();
+  });
 });

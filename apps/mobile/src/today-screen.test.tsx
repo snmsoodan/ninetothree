@@ -490,4 +490,78 @@ describe("Today", () => {
     expect(screen.queryByText("Pin 6")).toBeNull();
     expect(screen.queryByText("Pin 7")).toBeNull();
   });
+
+  it("draws the empty page without a progress line", () => {
+    draw({ status: "empty", stage: "Week 4", blocks: [] });
+    expect(screen.getByText("Nothing for this week yet")).toBeTruthy();
+  });
+
+  it("draws a ready page with no stage, including paired cards", () => {
+    const value = {
+      ...model({}, { people: 2, jobs: [{ id: "j", title: "Pick up the cot", packTitle: null }] }),
+      stage: null,
+    };
+    draw(value, {}, windowFor("medium"));
+    expect(screen.getByTestId("screen-today-paired")).toBeTruthy();
+  });
+
+  it("prints a tomorrow reminder in its own group", () => {
+    draw(
+      model({
+        appointments: [{ id: "own-tomorrow", label: "Growth scan", date: "2026-03-24", at: "" }],
+      }),
+    );
+    expect(screen.getByText("Tomorrow")).toBeTruthy();
+    expect(screen.getByText("Growth scan")).toBeTruthy();
+  });
+
+  it("leaves out the week subtitle when the pack has none", () => {
+    const value = model();
+    const week = value.blocks.find((candidate) => candidate.kind === "week");
+    if (week?.kind !== "week") throw new Error("no week block");
+    draw({
+      ...value,
+      blocks: value.blocks.map((candidate) =>
+        candidate === week ? { ...week, subtitle: null } : candidate,
+      ),
+    });
+    expect(screen.getByTestId("today-week")).toBeTruthy();
+  });
+
+  it("leaves out the lens light and appointment details when there are none", () => {
+    const value = model({ persona: "partner" });
+    const lens = value.blocks.find((candidate) => candidate.kind === "lens");
+    if (lens?.kind !== "lens") throw new Error("no lens block");
+    draw({
+      ...value,
+      blocks: value.blocks.map((candidate) =>
+        candidate === lens ? { ...lens, light: null } : candidate,
+      ),
+    });
+    expect(screen.getByTestId("today-lens")).toBeTruthy();
+
+    const parent = model();
+    const appointments = parent.blocks.find((candidate) => candidate.kind === "appointments");
+    if (appointments?.kind !== "appointments") throw new Error("no appointments block");
+    draw({
+      ...parent,
+      blocks: parent.blocks.map((candidate) =>
+        candidate === appointments
+          ? {
+              ...appointments,
+              items: [
+                {
+                  id: "bare",
+                  label: "Bare visit",
+                  window: "week 28",
+                  who: null,
+                  note: null,
+                },
+              ],
+            }
+          : candidate,
+      ),
+    });
+    expect(screen.getAllByText("Bare visit").length).toBeGreaterThan(0);
+  });
 });

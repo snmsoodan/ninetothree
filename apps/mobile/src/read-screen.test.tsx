@@ -92,6 +92,38 @@ describe("ReadArticle", () => {
     expect(spies.onBack).toHaveBeenCalled();
   });
 
+  it("numbers an ordered list, bullets an unordered one, and omits empty related links", () => {
+    const model = ARTICLES.map((article) => readArticleView(article.id)).find(
+      (candidate) => candidate.found && candidate.blocks.some((block) => block.kind === "list"),
+    );
+    if (!model || !model.found) throw new Error("no article with a list");
+    const withList = (ordered: boolean) =>
+      model.blocks.map((block) => (block.kind === "list" ? { ...block, ordered } : block));
+
+    const ordered = render(
+      <ThemeProvider mode="light">
+        <ReadArticle model={{ ...model, blocks: withList(true) }} handlers={handlers()} />
+      </ThemeProvider>,
+    );
+    expect(screen.getAllByText(/^1\. /).length).toBeGreaterThan(0);
+    ordered.unmount();
+
+    const unordered = render(
+      <ThemeProvider mode="light">
+        <ReadArticle model={{ ...model, blocks: withList(false) }} handlers={handlers()} />
+      </ThemeProvider>,
+    );
+    expect(screen.getAllByText(/^• /).length).toBeGreaterThan(0);
+    unordered.unmount();
+
+    render(
+      <ThemeProvider mode="light">
+        <ReadArticle model={{ ...model, related: [] }} handlers={handlers()} />
+      </ThemeProvider>,
+    );
+    expect(screen.queryByText(model.relatedHeading)).toBeNull();
+  });
+
   it("says not found for a slug that is gone", () => {
     drawArticle("gone");
     expect(screen.getAllByText("Not found").length).toBeGreaterThan(0);
