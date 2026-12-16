@@ -9,6 +9,27 @@ changelog written after the fact from memory is a changelog nobody can trust.
 
 ## Unreleased
 
+### Coverage ratchet and the UX coverage matrix (#183)
+
+- `docs/UX_COVERAGE.md` maps every web route (48, pages and API handlers) and
+  every phone screen (21) to the eight states a parent can meet — first run,
+  returning, empty, loading, error, offline, emergency and folded — with
+  552 state cells citing 61 legend entries. `pnpm ux:coverage:check` is a gate
+  in CI: a new route without a row, an empty or uncited cell, a missing test
+  file or an unknown legend id fails the build. `EVIDENCE.md` §95.
+- The web suite now measures `src/app/**` as well as `src/lib` and components:
+  87 files, 1,119 tests, 99.25% statements, 96.73% branches, 99.72% functions
+  and 99.25% lines (thresholds 99/95/99/99). It found and fixed a Settings page
+  stuck on "One moment." when a profile had no birth date.
+- The mobile suite measures `app/**` routes too: 48 files, 548 tests, 99.91%
+  statements, 97.09% branches, 99.69% functions and 99.91% lines (thresholds
+  99.9/96.5/99.6/99.9). It found and fixed Settings overwriting profile fields
+  instead of merging them, Lens steps that never expanded, and dead read
+  handlers.
+- Not proved: the remaining defensive branches listed in §95, the #157
+  onboarding skeleton, fold layouts on screens without a fold row, browser
+  states for API handlers, and real-device or screen-reader walks.
+
 ### Phone viewports, pixel baselines and story interactions on the web (#182)
 
 - Playwright now runs the journey and accessibility suites on an iPhone 14

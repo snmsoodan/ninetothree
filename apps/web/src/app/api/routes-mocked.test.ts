@@ -73,7 +73,9 @@ describe("auth catch-all route", () => {
 
   it("lets POST through when not rate limited", async () => {
     guardSignIn.mockResolvedValue({ blocked: null, email: "a@b.com" });
-    const request = new Request("http://localhost/api/auth/signin/email", { method: "POST" }) as never;
+    const request = new Request("http://localhost/api/auth/signin/email", {
+      method: "POST",
+    }) as never;
     const res = await authPost(request);
     expect(await res.text()).toBe("post");
     expect(guardSignIn).toHaveBeenCalledWith(request, { sql: {} });
@@ -82,7 +84,9 @@ describe("auth catch-all route", () => {
   it("returns the rate-limit response without calling Auth.js", async () => {
     const blocked = new Response("slow down", { status: 429 });
     guardSignIn.mockResolvedValue({ blocked, email: "a@b.com" });
-    const request = new Request("http://localhost/api/auth/signin/email", { method: "POST" }) as never;
+    const request = new Request("http://localhost/api/auth/signin/email", {
+      method: "POST",
+    }) as never;
     const res = await authPost(request);
     expect(res.status).toBe(429);
     expect(POST).not.toHaveBeenCalled();

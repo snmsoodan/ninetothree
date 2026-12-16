@@ -484,6 +484,7 @@ ordered issues so each slice is independently testable:
 | 188 | A connect timeout or TLS hiccup is not a broken link        | verification — merged         |
 | 190 | A 503 maintenance page is not a broken link                 | verification — merged         |
 | 182 | Phone WebKit, Pixel, visual and story interaction UX        | verification — merged         |
+| 183 | Coverage ratchet and the UX coverage matrix                 | verification — merged         |
 
 Issues 147–160 are merged: the token exchange, the token source, the machine,
 the primitives, the shell, every screen a parent reads, the device's own sign-in,
@@ -523,6 +524,10 @@ and Storybook gained interaction tests for Dialog, the help drawer, Tabs,
 Checkbox, RadioGroup and Toast. It fixed two defects the wider run found:
 focus return for a controlled `Dialog`, and a double navigation when
 onboarding finishes (`EVIDENCE.md` §94).
+
+Issue #183 ratcheted both suites' coverage and made `docs/UX_COVERAGE.md` a
+gate: every web route and phone screen has a row and every state cell names
+the test that proves it or says `n/a` with a reason (`EVIDENCE.md` §95).
 
 158–160 make the three clients agree; 161–162 extend the phone alone. 161–162
 are marked "not parity" on purpose: the web has no push channel and no store, so

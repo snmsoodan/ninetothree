@@ -83,6 +83,7 @@ pnpm format:check
 pnpm lint
 pnpm typecheck
 pnpm test
+pnpm ux:coverage:check
 pnpm content:validate
 pnpm content:registry:check
 pnpm content:indexes:check
@@ -590,3 +591,56 @@ its interaction test beside the existing ones.
 - No moderated usability session or real-parent study has been run.
 - Visual snapshots are per OS and per pinned environment; they catch layout
   regressions, not design quality.
+
+---
+
+## 18. Coverage ratchet and the UX coverage matrix
+
+`docs/UX_COVERAGE.md` is the checklist of every web route (pages and API
+handlers) and every phone route module, mapped to the eight states a parent
+can meet: first run, returning, empty, loading, error, offline, emergency and
+folded. Each cell cites a legend entry — a test file for the unit,
+Playwright, visual or Maestro layer — or says `n/a — reason`. The matrix is
+enforced by `pnpm ux:coverage:check` (`scripts/check-ux-coverage.mjs`), which
+the Verify CI job runs after `pnpm test`. It fails when:
+
+- a web `page.tsx`/`route.ts` or mobile route file has no row (or a row names
+  a route file that no longer exists);
+- a cell is empty, cites an unknown legend id, or says `n/a` without a reason;
+- a legend entry points at a test file or Maestro flow that does not exist.
+
+### 18.1 Adding a route or state
+
+- A new web route or mobile route module needs a row in `docs/UX_COVERAGE.md`
+  before CI will pass. Fill every state cell with a legend id (several joined
+  with `<br>`) or `n/a — reason`; if the test file is new, add a legend entry
+  first.
+- Add tests for the states the screen really has. Mark a state `n/a — reason`
+  only when the screen cannot reach it — `n/a` is a recorded gap, not coverage.
+- Run `pnpm ux:coverage:check` locally before opening the PR; it prints the
+  route, mobile screen, cell and legend counts.
+
+### 18.2 Coverage floors
+
+`pnpm test` runs both Vitest suites with v8 coverage and fails below the
+thresholds in `apps/web/vitest.config.ts` and `apps/mobile/vitest.config.ts`.
+The floors are 99% statements, 99% functions, 95% branches and 99% lines for
+the web (routes included), and 99.9% statements, 96.5% branches, 99.6%
+functions and 99.9% lines for the phone.
+
+- Never lower a threshold to land a change. Add the missing test instead.
+- When you close a gap and the measured numbers rise, raise the floor in the
+  same PR.
+- The current measured numbers and the remaining defensive branches are in
+  `EVIDENCE.md` §95.
+
+### 18.3 What the matrix does not cover
+
+- It maps tests to states; it does not prove a test is good. A cell citing a
+  weak test is still weak coverage.
+- Real devices, screen readers and moderated usability sessions are not in
+  the matrix; see `EVIDENCE.md` §91 (native device runs) and §94 (browser
+  layers), and RUNBOOK §16–§17 for how to run them.
+- Onboarding is the #157 skeleton and its cells say so. Fold layouts are
+  tested only on Today, Week, Library and Triage; other mobile screens record
+  `n/a` in the folded column. Browser states for API handlers are `n/a`.
