@@ -571,8 +571,11 @@ function LensBlock({
   handlers: WeekHandlers;
   testID: string;
 }) {
+  const [expanded, setExpanded] = useState<Record<string, boolean>>({});
   const theme = useTheme();
   if (!lens) return null;
+
+  const toggle = (id: string) => setExpanded((current) => ({ ...current, [id]: !current[id] }));
 
   return (
     <View style={{ gap: theme.space[3] }} testID={`${testID}-lens`}>
@@ -588,8 +591,8 @@ function LensBlock({
         <StepCard
           key={step.id}
           step={step}
-          open={false}
-          onToggle={() => {}}
+          open={Boolean(expanded[step.id])}
+          onToggle={() => toggle(step.id)}
           onDone={() => handlers.onDone(step)}
           onUndo={() => handlers.onUndo(step)}
           onPin={() => handlers.onPin(step)}

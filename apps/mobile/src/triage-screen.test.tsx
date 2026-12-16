@@ -156,6 +156,34 @@ describe("Triage", () => {
   });
 });
 
+it("draws a number with no dialler, and hides a missing one", () => {
+  const base = triageModel({ tree: TRIAGE, answerIds: OUTCOME_ANSWERS });
+  const call = base.call!;
+  draw(OUTCOME_ANSWERS);
+  expect(screen.getByText(call.label)).toBeTruthy();
+
+  render(
+    <ThemeProvider>
+      <Triage
+        model={{ ...base, call: { ...call, phone: "0800 000", tel: null } }}
+        handlers={handlers()}
+      />
+    </ThemeProvider>,
+  );
+  expect(screen.getByText("0800 000")).toBeTruthy();
+  expect(screen.queryByLabelText("Call 0800 000")).toBeNull();
+
+  render(
+    <ThemeProvider>
+      <Triage
+        model={{ ...base, call: { ...call, phone: null, tel: null } }}
+        handlers={handlers()}
+      />
+    </ThemeProvider>,
+  );
+  expect(screen.getAllByText(call.label).length).toBeGreaterThan(0);
+});
+
 describe("HelpButton", () => {
   it("is labelled with the words the website uses, and reaches safety", () => {
     const onPress = vi.fn();

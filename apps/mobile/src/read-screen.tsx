@@ -32,7 +32,7 @@ export interface ReadHandlers {
 
 export interface ReadIndexProps {
   model: ReadIndexView;
-  handlers: ReadHandlers;
+  handlers: Pick<ReadHandlers, "onOpenHref">;
 }
 
 export function ReadIndex({ model, handlers }: ReadIndexProps) {

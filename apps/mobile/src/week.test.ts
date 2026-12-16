@@ -37,6 +37,55 @@ describe("weekModel — the page a parent reads", () => {
     expect(week.stepsHeading).toMatch(/^The (one thing|\d+ things)$/);
   });
 
+  it("draws a sparse pack without inventing words", () => {
+    const base = pack("pregnancy-w28");
+    const sparse = {
+      ...base,
+      subtitle: undefined,
+      baby: undefined,
+      you: undefined,
+      coreActions: base.coreActions.map((step, index) =>
+        index === 0
+          ? {
+              ...step,
+              detail: undefined,
+              options: step.options.map((option) => {
+                const { url, detail, cost, note, ...rest } = option as typeof option & {
+                  url?: string;
+                  detail?: string;
+                  cost?: string;
+                  note?: string;
+                };
+                void url;
+                void detail;
+                void cost;
+                void note;
+                return rest;
+              }),
+            }
+          : step,
+      ),
+      appointments: base.appointments.map((appointment) => {
+        const { who, note, ...rest } = appointment as typeof appointment & {
+          who?: string;
+          note?: string;
+        };
+        void who;
+        void note;
+        return rest;
+      }),
+    } as unknown as typeof base;
+    const week = weekModel({
+      pack: sparse,
+      state: EMPTY_STATE,
+      today: TODAY,
+      packs: PACKS,
+      articles: ARTICLES,
+    });
+    expect(week.status).toBe("ok");
+    expect(week.heading).toBe(week.stageLabel);
+  });
+
   it("says nothing about a stage it does not know", () => {
     const week = weekModel({
       pack: undefined,

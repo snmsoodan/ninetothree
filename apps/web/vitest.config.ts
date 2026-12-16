@@ -20,9 +20,14 @@ export default defineConfig({
     coverage: {
       provider: "v8",
       reporter: ["text", "lcov"],
-      include: ["src/lib/**/*.ts", "src/components/**/*.tsx", "src/emails/**/*.tsx"],
+      include: [
+        "src/app/**/*.{ts,tsx}",
+        "src/lib/**/*.ts",
+        "src/components/**/*.tsx",
+        "src/emails/**/*.tsx",
+      ],
       exclude: ["src/**/*.test.{ts,tsx}", "src/**/*.stories.{ts,tsx}", "src/test-setup.ts"],
-      thresholds: { lines: 95, functions: 95, branches: 95, statements: 95 },
+      thresholds: { lines: 99, functions: 99, branches: 95, statements: 99 },
     },
   },
 });

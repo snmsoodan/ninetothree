@@ -103,6 +103,26 @@ describe("Updates", () => {
     expect(spies.onOpenUrl).toHaveBeenCalledWith("https://www.saferproducts.gov/IncidentReporting");
   });
 
+  it("leaves the dot off a recall with no meta line", () => {
+    const base = updatesView({
+      state: state(),
+      feed: curatedFeed(),
+      loading: false,
+      today: TODAY,
+    });
+    const model = {
+      ...base,
+      shown: base.shown.map((item, index) => (index === 0 ? { ...item, meta: "" } : item)),
+    };
+    render(
+      <ThemeProvider mode="light">
+        <Updates model={model} handlers={handlers()} />
+      </ThemeProvider>,
+    );
+    expect(screen.getByText(model.shown[0]!.recall.title)).toBeTruthy();
+    expect(screen.queryByText(/^· $/)).toBeNull();
+  });
+
   it("asks for a date when there is none", () => {
     draw({ status: "pregnant", birthDate: undefined, dueDate: undefined });
     expect(screen.getByText(/Once you tell us your due date/i)).toBeTruthy();

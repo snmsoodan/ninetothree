@@ -86,6 +86,17 @@ describe("drafts", () => {
     });
   });
 
+  it("starts an edit with empty extras when the appointment has none", () => {
+    const bare = { ...own, who: undefined, note: undefined };
+    expect(draftFor(state({ appointments: [bare] }), "own-1")).toEqual({
+      id: "own-1",
+      label: "Growth scan",
+      date: "2026-10-25",
+      who: "",
+      note: "",
+    });
+  });
+
   it("does not invent a draft for an appointment that is gone", () => {
     expect(draftFor(state(), "own-9")).toBeNull();
   });

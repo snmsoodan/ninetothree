@@ -77,6 +77,29 @@ describe("Safety", () => {
     expect(within(row).getByText(words.action)).toBeTruthy();
   });
 
+  it("hides a number with no text, and prints one that cannot be dialled", () => {
+    const first = model.numbers.items[0]!;
+    const second = model.numbers.items[1]!;
+    const custom = {
+      ...model,
+      numbers: {
+        ...model.numbers,
+        items: [
+          { ...first, phone: null, tel: null },
+          { ...second, phone: "0800 000", tel: null },
+        ],
+      },
+    };
+    render(
+      <ThemeProvider>
+        <Safety model={custom} handlers={handlers()} />
+      </ThemeProvider>,
+    );
+    expect(screen.getByText("0800 000")).toBeTruthy();
+    expect(screen.queryByLabelText("Call 0800 000")).toBeNull();
+    expect(screen.getByText(second.label)).toBeTruthy();
+  });
+
   it("ends with the plain warning and a way to read more", () => {
     const { spies } = draw();
     expect(screen.getByText(model.footer)).toBeTruthy();

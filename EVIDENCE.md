@@ -3806,3 +3806,65 @@ and engine. Axe catches rule violations, not whether the copy is
 understandable or announced well by a screen reader. No usability study or
 moderated session has been run. Visual baselines are per OS; Windows would
 need its own.
+
+---
+
+## 95. Coverage ratchet and the UX coverage matrix (issue #183)
+
+**What was built.** `docs/UX_COVERAGE.md` is a checked matrix, not a report.
+It lists 48 web routes (30 pages and 18 API handlers) and 21 mobile route
+modules, each with eight state columns — first run, returning, empty, loading,
+error, offline, emergency and folded — for 552 cells. Every cell cites a
+legend entry (`<id>-unit`, `<id>-playwright`, `<id>-visual` or
+`<id>-maestro`) or says `n/a — reason`. There are 61 legend entries: 26 for
+the web layers, 27 for the mobile route, screen, content and fold suites, and
+8 for the Maestro flows. `scripts/check-ux-coverage.mjs`
+(`pnpm ux:coverage:check`) walks the route files on disk, parses the legend and
+tables, and fails on a missing or duplicate route, an empty or uncited cell, an
+unknown legend id, a legend entry whose test file does not exist, or a missing
+Maestro flow. The Verify job runs it after `pnpm test`.
+
+**Web suite.** `apps/web/vitest.config.ts` now includes `src/app/**` alongside
+the existing includes, with thresholds of 99% statements, 99% functions, 95%
+branches and 99% lines. Added tests cover route handlers against real SQLite
+and mocked database failures, static server pages and metadata, interactive
+client pages and their error/loading branches, session/bearer handling and
+Dashboard household, share and reminder-dismiss controls. Result on this
+machine: **87 files, 1,119 tests**, 99.25% statements, 96.73% branches, 99.72%
+functions, 99.25% lines. Lint and typecheck are clean.
+
+- **Defect found and fixed.** `/settings` rendered "One moment." forever when
+  the stored profile had no birth date, because the ready guard also required
+  a stage input and fell back to the loading copy whenever that input was
+  missing. The route test in `src/app/interactive-pages.test.tsx` covers an
+  onboarded profile with no birth date.
+
+**Mobile suite.** `apps/mobile/vitest.config.ts` includes `app/**/*.{ts,tsx}`
+now, so the route modules themselves are measured, with thresholds of 99.9%
+statements, 96.5% branches, 99.6% functions and 99.9% lines. Eleven route test
+files render every one of the 21 route modules through the real screens, store
+adapter and domain model: today, week, library, shelf, settings, together,
+triage, appointments, history, updates, read index/article, search, safety,
+sign-in, onboarding and the layouts. Result: **48 files, 548 tests**, 99.91%
+statements, 97.09% branches, 99.69% functions, 99.91% lines. Lint and
+typecheck are clean.
+
+- **Defects found and fixed.** Settings used to replace the whole stored
+  profile object on each field edit instead of merging one field
+  (`writeField` from `@ninetothree/rules`); Lens steps on the week screen
+  never expanded because their state lived outside `LensBlock`; and the read
+  route carried dead handlers with wider props than the screen uses.
+- **Maestro cells.** The matrix's `-maestro` references point at the eight
+  flows under `apps/mobile/.maestro/` added and verified in #181 (§91).
+
+**What it does not prove.** The remaining uncovered branches are defensive or
+unreachable in the current UI: guards in `today`, `week`, `read`, `safety`,
+`search` and `routes`; the external-link arm in `app/search.tsx` (the index
+only emits internal hrefs); the unused `onOpenTogether` handler in
+`today.tsx`; and error arms in components with no network path. Onboarding
+remains the #157 skeleton and its cells say so. The folded column records
+`n/a — single-column screen; fold layout untested` for every mobile screen
+except Today, Week, Library and Triage, which have real width-mode tests. A
+cell marked `n/a` is an explicit gap, not coverage. No real-device,
+screen-reader or usability study is claimed here; see §94 for the browser
+layers and §91 for the device runs.

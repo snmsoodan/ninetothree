@@ -64,6 +64,9 @@ jobs:
       - name: Test
         run: pnpm test
 
+      - name: Every route has a UX coverage row
+        run: pnpm ux:coverage:check
+
       - name: Build
         run: pnpm build
 

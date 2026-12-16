@@ -14,11 +14,8 @@ export default function ReadIndexScreen() {
   const router = useRouter();
   const model = useMemo(() => readIndexView(), []);
 
-  const handlers: ReadHandlers = {
+  const handlers: Pick<ReadHandlers, "onOpenHref"> = {
     onOpenHref: (href) => router.push(href as Href),
-    onOpenUrl: () => undefined,
-    onCall: () => undefined,
-    onBack: () => router.back(),
   };
 
   return <ReadIndex model={model} handlers={handlers} />;

@@ -99,6 +99,15 @@ describe("weekHtml", () => {
     expect(html.match(/<h3>/g)?.length).toBe(model.steps.length);
   });
 
+  it("falls back to a plain steps heading and prints no red flag list when empty", () => {
+    const model = build("pregnancy-w28");
+    model.stepsHeading = null;
+    model.redFlags = { ...model.redFlags, items: [] };
+    const html = weekHtml(model, { today: "2026-03-02" });
+    expect(html).toContain("This week");
+    expect(html).not.toContain(model.redFlags.heading);
+  });
+
   it("falls back to the site's name when a page has no stage id", () => {
     const model = build("pregnancy-w4");
     model.packId = "";

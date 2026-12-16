@@ -75,7 +75,7 @@ export default function SettingsPage() {
 
   const input = stageInput(state);
 
-  if (!ready || !input) {
+  if (!ready) {
     return (
       <AppShell stage="Settings">
         <p className="text-base text-ink-muted">{SETTINGS_MOMENT}</p>

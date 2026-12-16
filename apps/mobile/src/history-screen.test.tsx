@@ -95,6 +95,21 @@ describe("History", () => {
     expect(screen.getByText(/no longer in the guide/)).toBeTruthy();
   });
 
+  it("draws a week whose summary is blank", () => {
+    const base = historyView({
+      ...state({ [FIRST]: done("2026-10-20T09:00:00.000Z") }),
+      pins: [],
+    });
+    const week = base.weeks[0]!;
+    const model = { ...base, weeks: base.weeks.map((w) => ({ ...w, summary: "" })) };
+    render(
+      <ThemeProvider mode="light">
+        <History model={model} handlers={handlers()} />
+      </ThemeProvider>,
+    );
+    expect(screen.getByTestId(`history-week-${week.packId}`)).toBeTruthy();
+  });
+
   it("does not score the parent", () => {
     draw({
       [FIRST]: done("2026-10-20T09:00:00.000Z"),
