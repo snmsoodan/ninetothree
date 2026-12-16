@@ -366,6 +366,9 @@ test("every route has exactly one skip-link target", async ({ page }) => {
     "/print/checklist/hospital-bag",
   ]) {
     await page.goto(path);
+    // `/week` is a client-side signpost that replaces itself with the current
+    // week. Let that redirect land before the loop visits the same URL.
+    if (path === "/week") await page.waitForURL("**/week/pregnancy-w28");
     await expect(page.locator("#main")).toHaveCount(1);
     const href = await page.getByRole("link", { name: "Skip to content" }).getAttribute("href");
     expect(href).toBe("#main");

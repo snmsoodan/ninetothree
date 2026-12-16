@@ -326,7 +326,13 @@ test("every week page renders without a client error", async ({ page }) => {
   await page.waitForLoadState("networkidle");
 
   const errors: string[] = [];
-  page.on("pageerror", (error) => errors.push(error.message));
+  page.on("pageerror", (error) => {
+    // WebKit reports a cancelled Next.js link prefetch (`?_rsc=`) as an
+    // "access control checks" page error. It is navigation noise, not a
+    // client error on the week page.
+    if (/_rsc=.*due to access control checks/.test(error.message)) return;
+    errors.push(error.message);
+  });
 
   for (const id of ["pregnancy-w28", "pregnancy-w39", "postpartum-week-1", "infant-month-3"]) {
     await page.goto(`/week/${id}`);

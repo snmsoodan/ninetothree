@@ -3779,7 +3779,11 @@ running the same journey and accessibility suites against the local build:
 WebKit/macOS because Safari skips buttons unless full keyboard access is on;
 Chromium and Linux WebKit reach controls with `Tab`. Journey and a11y specs
 wait for `/today` (and for network idle on week pages) so WebKit's report of a
-cancelled prefetch is not counted as a page error.
+cancelled prefetch is not counted as a page error. A later CI run on Linux
+WebKit caught two more races in the tests themselves: the skip-link walk now
+waits for `/week`'s client redirect to land before visiting the same URL, and
+the week-page error check ignores WebKit's `?_rsc=` "access control checks"
+message from a cancelled Next.js prefetch.
 
 **What was checked.**
 
