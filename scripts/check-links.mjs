@@ -13,6 +13,13 @@
  * curl perfectly well — postpartum.net and cribsforkids.org both do it — so a
  * socket-level failure is retried once with curl before it is believed.
  *
+ * A 503 is a maintenance page, not a dead page: the shop answered that it is
+ * not open right now. It is retried like any 5xx, and if it is still 503 it is
+ * reported as "could not be checked" and does not fail a pull request — but the
+ * weekly `--strict` run still fails on it, so a shop that never reopens is
+ * seen by a person. A 500, 502 or 504 still fails a pull request: those say
+ * the page broke, not that the shop is temporarily closed.
+ *
  * A host that never answers is a third case, and it is not a dead link either.
  * nationaldiaperbanknetwork.org went quiet for a fortnight; the pull requests
  * that happened to land in that fortnight failed on it, which taught everyone
@@ -286,6 +293,9 @@ async function probe(url) {
     await new Promise((resolve) => setTimeout(resolve, 1000 * (attempt + 1)));
     result = await probeOnce(url);
   }
+  if (result.status === 503) {
+    result = { ...result, error: "503 Service Unavailable (maintenance or temporarily closed)" };
+  }
   return result;
 }
 
@@ -352,6 +362,7 @@ function classify(url, result) {
   }
   if (result.status === 401 && BOT_PROTECTED.has(new URL(url).host)) return "bot-protected";
   if (result.status === 403 || result.status === 429) return "bot-protected";
+  if (result.status === 503) return "unchecked";
   return "broken";
 }
 
@@ -392,7 +403,9 @@ for (const r of results) {
       : r.verdict === "bot-protected"
         ? "403 "
         : r.verdict === "unchecked"
-          ? "TMO "
+          ? r.result.status === 503
+            ? "TMP "
+            : "TMO "
           : r.verdict === "parked"
             ? "PARK"
             : "FAIL";
@@ -438,5 +451,5 @@ if (broken.length > 0 || moved.length > 0 || (strict && unchecked.length > 0)) p
 
 console.log(
   `\n${results.length} links checked, none broken, none moved` +
-    `${unchecked.length > 0 ? `, ${unchecked.length} unanswered` : ""}.`,
+    `${unchecked.length > 0 ? `, ${unchecked.length} not confirmed` : ""}.`,
 );

@@ -126,8 +126,11 @@ and then with curl's own, because the two groups are opposite: one hangs up on N
 up on anything that claims to be Chrome from a client that is not. A socket that survives both is
 reported as "could not be checked" and does not fail a pull request. A connect timeout or a TLS
 handshake failure on the runner (`error.cause` is `UND_ERR_CONNECT_TIMEOUT` or a certificate code) is
-the same kind of transient failure and follows the same path (#188). A 5xx is not in that list: the
-host answered, and it said the page is broken.
+the same kind of transient failure and follows the same path (#188). A 500, 502 or 504 is not in
+that list: the host answered, and it said the page is broken. A 503 is the one exception: it says
+the shop is closed for maintenance, so after the usual retries it is reported as "could not be
+checked" (`TMP 503`) and does not fail a pull request; the weekly `--strict` run still fails on it,
+so a site that never reopens is opened by a person (#190).
 
 If a link moved, replace it with the same document, not a similar-sounding one. If the document is
 gone, the claim that cited it goes too — see [§11](#11-a-clinical-error).

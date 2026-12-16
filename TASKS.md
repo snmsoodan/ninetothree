@@ -482,6 +482,7 @@ ordered issues so each slice is independently testable:
 | 185 | The link checker treats an FDA 401 as a bot wall            | verification — merged         |
 | 181 | Native UX coverage: Maestro flows on iOS and Android        | verification — merged         |
 | 188 | A connect timeout or TLS hiccup is not a broken link        | verification — merged         |
+| 190 | A 503 maintenance page is not a broken link                 | verification — merged         |
 
 Issues 147–160 are merged: the token exchange, the token source, the machine,
 the primitives, the shell, every screen a parent reads, the device's own sign-in,
@@ -507,6 +508,12 @@ on the GitHub runner read as a broken link because the checker only looked at
 `error.message`. Those transient failures are now retried with curl and then
 reported as "could not be checked" instead of failing a pull request
 (`EVIDENCE.md` §92).
+
+Issue #190 refined that rule for planned maintenance: a 503 that survives the
+retries is now "could not be checked" (so `mambaby.com`'s maintenance page no
+longer failed every branch, including `main`), while 500, 502 and 504 still
+fail a pull request and the weekly `--strict` run still fails on a 503
+(`EVIDENCE.md` §93).
 
 158–160 make the three clients agree; 161–162 extend the phone alone. 161–162
 are marked "not parity" on purpose: the web has no push channel and no store, so

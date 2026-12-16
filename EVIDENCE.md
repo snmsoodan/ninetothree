@@ -3710,3 +3710,37 @@ covered by the local run (299 links, none broken, none moved, 6 bot-protected)
 and by the next Links CI run, not by a fixture. The weekly `--strict` run still
 fails on a URL that never answered, so a host that stays down for a week is
 still opened by a person.
+
+---
+
+## 93. A 503 maintenance page is not a broken link (issue #190)
+
+**What happened.** On 2026-12-15 `https://www.mambaby.com/` (entry
+`mam-baby`) began answering `503 Service Unavailable` with "Our online shop
+is undergoing some technical improvements and will be back shortly" — a
+planned-maintenance page, not a dead link. It stayed there for over an hour
+and failed the `Links` job on PR #187 and on the `main` push run
+49663411325, neither of which touched that link. While the change was being
+tested, `acf.gov/ohs` and `acf.gov/occ` also started serving a Drupal "Site
+under maintenance" 503.
+
+**The change.** `scripts/check-links.mjs` already retries a 5xx twice. A 503
+that survives the retries is now classified `unchecked`, the same bucket as a
+timeout or a dropped socket: printed as `TMP 503` with the reason
+`503 Service Unavailable (maintenance or temporarily closed)`, it does not
+fail a pull request, and `--strict` still fails on it so a host that stays
+closed for a week is handed to a person by the Monday run. A 500, 502 or 504
+still fails a pull request: those say the page broke, not that the shop is
+temporarily closed. No content link was changed for the outage.
+
+**What the runs showed.** During the outage, `node scripts/check-links.mjs`
+reported 299 links checked, none broken, none moved, 3 not confirmed
+(`mambaby.com`, `acf.gov/ohs`, `acf.gov/occ`) and exited 0;
+`node scripts/check-links.mjs --strict` printed the same three as must be
+checked by hand and exited 1. The next Links run on PR #187 and the weekly
+run are the CI evidence.
+
+**What it does not prove.** The script has no unit test of its own (§92), so
+this is covered by the run against the live outage rather than a fixture. It
+cannot tell a planned maintenance window from a shop that has permanently
+closed; the weekly `--strict` run is the backstop for that.

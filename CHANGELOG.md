@@ -9,6 +9,14 @@ changelog written after the fact from memory is a changelog nobody can trust.
 
 ## Unreleased
 
+### A 503 maintenance page does not fail the link check (#190)
+
+- `scripts/check-links.mjs` treats a 503 that survives the usual retries as
+  "could not be checked from here" instead of a broken link, so a vendor's
+  planned maintenance window no longer blocks every pull request. The weekly
+  `--strict` run still fails on it; 500, 502 and 504 still fail. `EVIDENCE.md`
+  §93.
+
 ### A connect timeout or TLS hiccup is not a broken link (#188)
 
 - `scripts/check-links.mjs` now classifies a dropped socket, a connect
