@@ -3744,3 +3744,65 @@ run are the CI evidence.
 this is covered by the run against the live outage rather than a fixture. It
 cannot tell a planned maintenance window from a shop that has permanently
 closed; the weekly `--strict` run is the backstop for that.
+
+---
+
+## 94. Phone viewports, pixel baselines and story interactions on the web (issue #182)
+
+**What was added.** The Playwright config now has four browser projects
+running the same journey and accessibility suites against the local build:
+
+- `chromium` — Desktop Chrome, 180 tests.
+- `mobile-iphone` — WebKit at an iPhone 14 viewport with touch, 80 tests.
+- `mobile-pixel` — Chromium at a Pixel 7 viewport with touch, 80 tests.
+- `visual` — 390×844 screenshots of nine screens (onboarding, today, week,
+  library, shelf, together, settings, safety, sign-in), pinned clock, locale,
+  timezone, light scheme and reduced motion, `maxDiffPixelRatio: 0.002`.
+  Snapshot files are platform-suffixed, so macOS and Linux each keep their own
+  baselines.
+- `storybook` (already running) gained interaction tests for Dialog focus
+  return, the help drawer, Tabs (click and arrow keys), Checkbox, RadioGroup
+  and Toast: 136 tests in total.
+
+**Two defects the wider run found, both fixed.**
+
+- `packages/ui/src/primitives/Dialog.tsx`: a controlled dialog opened by a
+  plain button returned focus to `<body>` on close instead of to the button.
+  It now remembers the active element as it opens and hands focus back in
+  `onCloseAutoFocus` if that element is still connected.
+- `apps/web/src/components/OnboardingFlow.tsx`: finishing onboarding pushed to
+  `/today` and the redirect effect then replaced the URL a second time,
+  cancelling whatever the parent (or the next test step) had started. A
+  `finished` ref stops the second navigation.
+
+**Test-only adjustments.** `tabKey()` in `e2e/helpers.ts` presses `Alt+Tab` on
+WebKit/macOS because Safari skips buttons unless full keyboard access is on;
+Chromium and Linux WebKit reach controls with `Tab`. Journey and a11y specs
+wait for `/today` (and for network idle on week pages) so WebKit's report of a
+cancelled prefetch is not counted as a page error. A later CI run on Linux
+WebKit caught two more races in the tests themselves: the skip-link walk now
+waits for `/week`'s client redirect to land before visiting the same URL, and
+the week-page error check ignores WebKit's `?_rsc=` "access control checks"
+message from a cancelled Next.js prefetch.
+
+**What was checked.**
+
+- `playwright test --project=chromium --project=mobile-iphone --project=mobile-pixel --project=visual`:
+  **349 passed, 8 skipped** (chromium 180, mobile-iphone 80, mobile-pixel 80,
+  visual 9), 0 failed. The 8 skips are the `evidence.spec.ts` screenshot
+  walkthroughs, which stay opt-in.
+- WebKit and Chromium ran on macOS locally. The Linux visual baselines were
+  generated on the CI runner by a temporary push-triggered workflow, downloaded
+  as artifacts and committed with the workflow removed; the E2E CI job now
+  installs both Chromium and WebKit and runs all three browser projects plus
+  `visual`.
+- Storybook: `playwright test --project=storybook` — 136 passed.
+- `packages/ui`'s unit tests cover the new Dialog focus-return case.
+
+**What it does not prove.** WebKit on Linux is not Mobile Safari on a physical
+iPhone, and Chromium at a Pixel viewport is not Chrome on Android: no physical
+device, no real Safari, no browser-specific behaviour beyond viewport, touch
+and engine. Axe catches rule violations, not whether the copy is
+understandable or announced well by a screen reader. No usability study or
+moderated session has been run. Visual baselines are per OS; Windows would
+need its own.

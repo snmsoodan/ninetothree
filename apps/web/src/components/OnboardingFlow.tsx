@@ -1,7 +1,7 @@
 "use client";
 
 import { useRouter } from "next/navigation";
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { Button, Card, CardBody, RadioGroup, cn } from "@ninetothree/ui";
 import {
   computeStage,
@@ -107,8 +107,12 @@ export function OnboardingFlow() {
   const hydrated = useHydrated();
   const { onboarded: alreadyOnboarded } = useAppState();
   const onboarded = hydrated && alreadyOnboarded;
+  // Finishing the flow sets the store and then pushes to the dashboard. The
+  // effect below would fire on that same state change and replace the URL a
+  // second time, cancelling anything the parent (or a test) started next.
+  const finished = useRef(false);
   useEffect(() => {
-    if (onboarded) router.replace("/today");
+    if (onboarded && !finished.current) router.replace("/today");
   }, [onboarded, router]);
 
   useEffect(() => {
@@ -151,6 +155,7 @@ export function OnboardingFlow() {
   const covered = country === "US" || country === "UK" ? isCovered(country) : false;
 
   function finish() {
+    finished.current = true;
     const profile: Profile = {
       ...(feeding ? { feeding: feeding as Profile["feeding"] } : {}),
       ...(firstBaby === "yes" || firstBaby === "no" ? { firstBaby: firstBaby === "yes" } : {}),

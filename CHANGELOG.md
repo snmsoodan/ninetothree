@@ -9,6 +9,22 @@ changelog written after the fact from memory is a changelog nobody can trust.
 
 ## Unreleased
 
+### Phone viewports, pixel baselines and story interactions on the web (#182)
+
+- Playwright now runs the journey and accessibility suites on an iPhone 14
+  viewport in WebKit (`mobile-iphone`) and a Pixel 7 viewport in Chromium
+  (`mobile-pixel`), adds nine 390×844 pixel baselines (`visual`) with pinned
+  clock, locale, timezone and reduced motion, and the Storybook suite gained
+  interaction tests for Dialog, the help drawer, Tabs, Checkbox, RadioGroup and
+  Toast. CI installs WebKit and runs all three browser projects plus `visual`.
+- A controlled `Dialog` now returns focus to the button that opened it instead
+  of `<body>`.
+- Finishing onboarding no longer navigates to `/today` twice and cancels the
+  parent's next action.
+- `EVIDENCE.md` §94 records the runs (349 passed, 8 skipped; Storybook 136
+  passed) and the limits: no physical devices, no real Safari, no usability
+  study.
+
 ### A 503 maintenance page does not fail the link check (#190)
 
 - `scripts/check-links.mjs` treats a 503 that survives the usual retries as

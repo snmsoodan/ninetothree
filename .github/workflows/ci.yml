@@ -111,10 +111,14 @@ jobs:
             next-${{ runner.os }}-
 
       - name: Install browsers
-        run: pnpm --filter @ninetothree/web exec playwright install --with-deps chromium
+        run: pnpm --filter @ninetothree/web exec playwright install --with-deps chromium webkit
 
+      # Desktop Chrome, an iPhone viewport in WebKit, an Android viewport in
+      # Chromium, and the pixel baselines. One build, one server, one run.
       - name: Run Playwright
-        run: pnpm --filter @ninetothree/web exec playwright test --project=chromium
+        run: >-
+          pnpm --filter @ninetothree/web exec playwright test
+          --project=chromium --project=mobile-iphone --project=mobile-pixel --project=visual
 
       - name: Upload report
         if: failure()

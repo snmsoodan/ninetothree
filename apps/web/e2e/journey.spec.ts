@@ -1,6 +1,6 @@
 import { expect, test, type Page } from "@playwright/test";
 
-import { address, gotoWeek, signIn } from "./helpers";
+import { address, gotoWeek, signIn, tabKey } from "./helpers";
 
 /**
  * The path a brand-new parent takes: land, answer the questions, get a week,
@@ -22,6 +22,7 @@ async function onboardAsPregnant(page: Page) {
   }
   await expect(page.getByText("That is everything we need.")).toBeVisible();
   await page.getByRole("button", { name: "Show me" }).click();
+  await expect(page).toHaveURL(/\/today$/);
 }
 
 /** Onboarding lands on the dashboard; the week is one tap further in. */
@@ -310,18 +311,35 @@ test("erasing everything really erases everything", async ({ page }) => {
   await page.getByRole("button", { name: "Erase everything", exact: true }).click();
   await expect(page.getByRole("dialog")).toBeVisible();
   await page.getByRole("button", { name: "Erase", exact: true }).click();
+  // Erasing clears the store, and the settings screen sends a now-empty
+  // device back to onboarding. Let that land before visiting `/`.
+  await expect(page).toHaveURL(/\/onboarding$/);
   await page.goto("/");
   await expect(page).toHaveURL(/\/onboarding$/);
 });
 
 test("every week page renders without a client error", async ({ page }) => {
-  const errors: string[] = [];
-  page.on("pageerror", (error) => errors.push(error.message));
-
   await onboardAsPregnant(page);
+  // Onboarding leaves `/today` still loading its session and prefetches.
+  // Navigating away from that page cancels them, which WebKit reports as a
+  // page error; let the dashboard settle before watching the week pages.
+  await page.waitForLoadState("networkidle");
+
+  const errors: string[] = [];
+  page.on("pageerror", (error) => {
+    // WebKit reports a cancelled Next.js link prefetch (`?_rsc=`) as an
+    // "access control checks" page error. It is navigation noise, not a
+    // client error on the week page.
+    if (/_rsc=.*due to access control checks/.test(error.message)) return;
+    errors.push(error.message);
+  });
+
   for (const id of ["pregnancy-w28", "pregnancy-w39", "postpartum-week-1", "infant-month-3"]) {
     await page.goto(`/week/${id}`);
     await expect(page.getByRole("heading", { level: 1 })).toBeVisible();
+    // WebKit reports a cancelled link prefetch as an unhandled "access control
+    // checks" error. Let the shell finish prefetching before moving on.
+    await page.waitForLoadState("networkidle");
   }
   expect(errors).toEqual([]);
 });
@@ -354,7 +372,7 @@ test("a late joiner gets a short catch-up, not a backlog", async ({ page }) => {
   await expect(page.getByRole("heading", { name: "Get the Tdap vaccine" })).toHaveCount(0);
 });
 
-test("a keyboard user can skip the nav and never loses focus", async ({ page }) => {
+test("a keyboard user can skip the nav and never loses focus", async ({ page, browserName }) => {
   await onboardAsPregnant(page);
 
   // Land on the page fresh so focus starts at the top of the document. The
@@ -363,7 +381,7 @@ test("a keyboard user can skip the nav and never loses focus", async ({ page }) 
   await page.goto(await gotoWeek(page));
 
   // The skip link is the first thing Tab reaches.
-  await page.keyboard.press("Tab");
+  await page.keyboard.press(tabKey(browserName));
   const skip = page.getByRole("link", { name: "Skip to content" });
   await expect(skip).toBeFocused();
   await expect(skip).toBeVisible();
@@ -599,12 +617,12 @@ test("a loss pauses the weekly guide, and nothing is deleted", async ({ page }) 
   await expect(page.getByRole("button", { name: "Done" }).first()).toBeVisible();
 });
 
-test("the week can be worked through with the keyboard alone", async ({ page }) => {
+test("the week can be worked through with the keyboard alone", async ({ page, browserName }) => {
   await onboardAsPregnant(page);
   await page.goto("/week/pregnancy-w28");
 
   // The skip link is the first stop, and it goes to the content.
-  await page.keyboard.press("Tab");
+  await page.keyboard.press(tabKey(browserName));
   await expect(page.getByRole("link", { name: "Skip to content" })).toBeFocused();
   await page.keyboard.press("Enter");
   await expect(page).toHaveURL(/#main$/);
@@ -613,7 +631,7 @@ test("the week can be worked through with the keyboard alone", async ({ page }) 
   const done = page.getByRole("button", { name: "Done" }).first();
   for (let i = 0; i < 40; i += 1) {
     if (await done.evaluate((el) => el === document.activeElement)) break;
-    await page.keyboard.press("Tab");
+    await page.keyboard.press(tabKey(browserName));
   }
   await expect(done).toBeFocused();
   await page.keyboard.press("Enter");
@@ -722,6 +740,7 @@ test("a step that is a purchase can be narrowed to one answer, and the answer st
     await page.getByRole("button", { name: "Continue" }).click();
   }
   await page.getByRole("button", { name: "Show me" }).click();
+  await expect(page).toHaveURL(/\/today$/);
 
   await gotoWeek(page);
   await expect(page.getByRole("heading", { level: 1 })).toBeVisible();
@@ -890,9 +909,12 @@ test("a two-year-old gets a toddler month, not the last baby month", async ({ pa
     await page.getByRole("button", { name: "Continue" }).click();
   }
   await page.getByRole("button", { name: "Show me" }).click();
+  await expect(page).toHaveURL(/\/today$/);
 
   await gotoWeek(page);
-  await expect(page.getByRole("banner").getByText("Month 26", { exact: true })).toBeVisible();
+  // The header hides the stage label below the `sm` breakpoint, so assert the
+  // text is there rather than that it is painted at every viewport.
+  await expect(page.getByRole("banner")).toContainText("Month 26");
   await expect(
     page.getByRole("heading", { level: 1, name: /thirty-month visit is next month/ }),
   ).toBeVisible();

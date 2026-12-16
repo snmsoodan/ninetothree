@@ -191,3 +191,133 @@ for (const id of STORIES) {
     expect(results.violations, JSON.stringify(results.violations, null, 2)).toEqual([]);
   });
 }
+
+async function openStory(page: Page, id: string) {
+  await page.goto(`${STORYBOOK}/iframe.html?id=${id}&viewMode=story`);
+  await page.waitForSelector("#storybook-root > *", { timeout: 15_000 });
+}
+
+/**
+ * Rendering is not the same as working. These drive the interactive
+ * primitives the way a parent does — a click, a label tap, a keyboard arrow —
+ * so a Radix upgrade or a restyled control cannot leave a dialog that opens
+ * but traps focus, or a checkbox that paints a tick without changing state.
+ */
+test("dialog opens with focus inside, closes on Escape and on Close, and returns focus", async ({
+  page,
+}) => {
+  await openStory(page, "primitives-dialog--default");
+  const open = page.getByRole("button", { name: "Open" });
+  const dialog = page.getByRole("dialog", { name: "Skip this step?" });
+
+  await open.click();
+  await expect(dialog).toBeVisible();
+  await expect(dialog).toContainText("It stays on your shelf.");
+  await expect(dialog.getByRole("button", { name: "Close" })).toBeFocused();
+
+  await page.keyboard.press("Escape");
+  await expect(dialog).toBeHidden();
+  await expect(open).toBeFocused();
+
+  await open.click();
+  await dialog.getByRole("button", { name: "Close" }).click();
+  await expect(dialog).toBeHidden();
+  await expect(open).toBeFocused();
+});
+
+test("the help drawer opens from the header link without losing the page", async ({ page }) => {
+  await openStory(page, "app-helpnow--link");
+  const help = page.getByRole("link", { name: "Get help now" });
+  await expect(help).toHaveAttribute("href", "/safety");
+
+  await help.click();
+  const dialog = page.getByRole("dialog", { name: "If something is wrong" });
+  await expect(dialog).toBeVisible();
+  await expect(dialog).toContainText("You will not be wasting anyone's time.");
+  await expect(dialog.getByRole("link", { name: "911" })).toHaveAttribute("href", "tel:911");
+  await expect(dialog.getByRole("link", { name: "1-800-222-1222" })).toHaveAttribute(
+    "href",
+    "tel:18002221222",
+  );
+  await expect(dialog.getByRole("link", { name: "Every warning sign" })).toHaveAttribute(
+    "href",
+    "/safety",
+  );
+
+  await page.keyboard.press("Escape");
+  await expect(dialog).toBeHidden();
+  // The click opened the drawer, it did not follow the link.
+  await expect(page).toHaveURL(/app-helpnow--link/);
+});
+
+test("tabs switch on click and on the arrow keys", async ({ page }) => {
+  await openStory(page, "primitives-tabs--default");
+  const first = page.getByRole("tab", { name: "This week" });
+  const second = page.getByRole("tab", { name: "Also know" });
+  const third = page.getByRole("tab", { name: "Sources" });
+
+  await expect(first).toHaveAttribute("aria-selected", "true");
+  await expect(page.getByText("Three things to do.")).toBeVisible();
+
+  await second.click();
+  await expect(second).toHaveAttribute("aria-selected", "true");
+  await expect(page.getByText("Two things worth knowing.")).toBeVisible();
+  await expect(page.getByText("Three things to do.")).toBeHidden();
+
+  await second.press("ArrowRight");
+  await expect(third).toBeFocused();
+  await expect(third).toHaveAttribute("aria-selected", "true");
+  await expect(page.getByText("Where this came from.")).toBeVisible();
+});
+
+test("checkbox toggles by its box, its label, and Space", async ({ page }) => {
+  await openStory(page, "primitives-checkbox--with-hint");
+  const box = page.getByRole("checkbox", { name: "Pack your hospital bag" });
+  await expect(box).not.toBeChecked();
+  await expect(box).toHaveAttribute("aria-describedby", /-hint$/);
+  await expect(page.getByText("You will not need most of it.", { exact: false })).toBeVisible();
+
+  await box.click();
+  await expect(box).toBeChecked();
+
+  await page.getByText("Pack your hospital bag").click();
+  await expect(box).not.toBeChecked();
+
+  await box.focus();
+  await page.keyboard.press("Space");
+  await expect(box).toBeChecked();
+});
+
+test("radio group selects by label and moves with the arrow keys", async ({ page }) => {
+  await openStory(page, "primitives-radiogroup--with-hints");
+  await expect(page.getByRole("radiogroup", { name: "Why are you skipping this?" })).toBeVisible();
+  const done = page.getByRole("radio", { name: "Already done" });
+  const notNow = page.getByRole("radio", { name: "Not this week" });
+  await expect(done).toHaveAttribute("aria-checked", "false");
+  await expect(notNow).toHaveAttribute("aria-checked", "false");
+
+  await page.getByText("Already done").click();
+  await expect(done).toHaveAttribute("aria-checked", "true");
+  await expect(done).toHaveAttribute("aria-describedby", /-hint$/);
+  await expect(page.getByText("You told us this at your last visit.")).toBeVisible();
+
+  await done.focus();
+  // Roving focus moves on the next tick and selects while the key is still
+  // held, so hold it for a real key-repeat moment rather than a zero-ms tap.
+  await page.keyboard.press("ArrowDown", { delay: 100 });
+  await expect(notNow).toBeFocused();
+  await expect(notNow).toHaveAttribute("aria-checked", "true");
+  await expect(page.getByText("It stays here. Nothing expires.")).toBeVisible();
+});
+
+test("toast announces, shows, and clears itself", async ({ page }) => {
+  await openStory(page, "primitives-toast--default");
+  const live = page.locator("[aria-live='polite']");
+  await expect(live).toHaveAttribute("aria-atomic", "true");
+  await expect(live).toHaveText("");
+
+  await page.getByRole("button", { name: "Show a toast" }).click();
+  await expect(live).toHaveText("Saved to your shelf.");
+  await expect(page.getByText("Saved to your shelf.")).toBeVisible();
+  await expect(page.getByText("Saved to your shelf.")).toBeHidden({ timeout: 4_000 });
+});

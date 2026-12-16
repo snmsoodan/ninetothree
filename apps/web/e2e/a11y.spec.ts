@@ -1,7 +1,7 @@
 import AxeBuilder from "@axe-core/playwright";
 import { expect, test, type Page } from "@playwright/test";
 
-import { gotoWeek } from "./helpers";
+import { gotoWeek, tabKey } from "./helpers";
 
 /**
  * Accessibility is a product promise, not a checkbox. Every surface a parent
@@ -308,7 +308,7 @@ test("the skip dialog has no violations", async ({ page }) => {
   expect(await audit(page)).toEqual([]);
 });
 
-test("the whole journey is keyboard reachable", async ({ page }) => {
+test("the whole journey is keyboard reachable", async ({ page, browserName }) => {
   await page.goto("/onboarding");
 
   // Tab until the first choice has focus, then activate it with the keyboard
@@ -316,7 +316,7 @@ test("the whole journey is keyboard reachable", async ({ page }) => {
   async function tabTo(target: ReturnType<typeof page.getByRole>) {
     for (let i = 0; i < 10; i += 1) {
       if (await target.evaluate((el) => el === document.activeElement)) return;
-      await page.keyboard.press("Tab");
+      await page.keyboard.press(tabKey(browserName));
     }
   }
 
@@ -366,6 +366,9 @@ test("every route has exactly one skip-link target", async ({ page }) => {
     "/print/checklist/hospital-bag",
   ]) {
     await page.goto(path);
+    // `/week` is a client-side signpost that replaces itself with the current
+    // week. Let that redirect land before the loop visits the same URL.
+    if (path === "/week") await page.waitForURL("**/week/pregnancy-w28");
     await expect(page.locator("#main")).toHaveCount(1);
     const href = await page.getByRole("link", { name: "Skip to content" }).getAttribute("href");
     expect(href).toBe("#main");
@@ -425,6 +428,9 @@ test("nothing scrolls sideways at 320 pixels", async ({ page }) => {
   await onboard(page);
   for (const path of ["/", "/week", "/shelf", "/library", "/settings", "/safety", "/triage"]) {
     await page.goto(path);
+    // `/week` is a signpost that sends the parent on to their week from the
+    // client. Wait for that to finish so it cannot interrupt the next visit.
+    if (path === "/week") await expect(page).toHaveURL(/\/week\/[a-z0-9-]+$/);
     expect(await overflowsSideways(page), `${path} scrolls sideways at 320px`).toBe(false);
   }
 });
@@ -436,6 +442,7 @@ test("nothing is clipped when the text is twice the size", async ({ page }) => {
   await onboard(page);
   for (const path of ["/", "/week", "/settings", "/safety"]) {
     await page.goto(path);
+    if (path === "/week") await expect(page).toHaveURL(/\/week\/[a-z0-9-]+$/);
     // 200% text is the WCAG 1.4.4 equivalent of browser zoom for a rem layout.
     await page.addStyleTag({ content: "html { font-size: 32px !important; }" });
     expect(await overflowsSideways(page), `${path} clips at 200% text`).toBe(false);
