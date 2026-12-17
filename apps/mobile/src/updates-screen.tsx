@@ -8,6 +8,7 @@ import {
   LinkRow,
   Screen,
   SectionHeader,
+  type Layout,
   useTheme,
 } from "@ninetothree/ui-native";
 import { BECAUSE_COPY, SEVERITY_LABEL, announcedOn } from "@ninetothree/domain";
@@ -32,6 +33,7 @@ export interface UpdatesHandlers {
 export interface UpdatesProps {
   model: UpdatesView;
   handlers: UpdatesHandlers;
+  layout?: Layout;
   testID?: string;
 }
 
@@ -41,11 +43,11 @@ const TONE = {
   info: "neutral",
 } as const satisfies Record<RecallSeverity, "red" | "amber" | "neutral">;
 
-export function Updates({ model, handlers, testID = "screen-updates" }: UpdatesProps) {
+export function Updates({ model, handlers, layout, testID = "screen-updates" }: UpdatesProps) {
   const theme = useTheme();
 
   return (
-    <Screen testID={testID}>
+    <Screen layout={layout} testID={testID}>
       <View style={{ gap: 4 }}>
         <Heading level={1}>{model.heading}</Heading>
         <Body muted>{model.intro}</Body>

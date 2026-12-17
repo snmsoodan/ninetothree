@@ -12,6 +12,7 @@ import {
   SectionHeader,
   Sheet,
   TextField,
+  type Layout,
   useTheme,
 } from "@ninetothree/ui-native";
 
@@ -45,6 +46,7 @@ export interface AppointmentsHandlers {
 export interface AppointmentsProps {
   model: AppointmentsView;
   handlers: AppointmentsHandlers;
+  layout?: Layout;
   testID?: string;
 }
 
@@ -87,6 +89,7 @@ function Row({
 export function Appointments({
   model,
   handlers,
+  layout,
   testID = "screen-appointments",
 }: AppointmentsProps) {
   const theme = useTheme();
@@ -101,7 +104,7 @@ export function Appointments({
   }
 
   return (
-    <Screen testID={testID}>
+    <Screen layout={layout} testID={testID}>
       <View style={{ gap: 4 }}>
         <Heading level={1}>{model.heading}</Heading>
         <Body muted>{model.intro}</Body>

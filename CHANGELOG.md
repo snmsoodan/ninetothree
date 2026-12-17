@@ -9,6 +9,21 @@ changelog written after the fact from memory is a changelog nobody can trust.
 
 ## Unreleased
 
+### Remaining mobile parity gaps (#193)
+
+- The phone has the real onboarding flow now — same questions, draft,
+  feeding and triage answers, country and summary as the web — at 100%
+  coverage, and the #157 skeleton is gone.
+- Country detection and naming live once in `packages/domain`, shared by the
+  web app and the phone.
+- Every mobile screen accepts a fold layout, and the crease suite renders
+  all sixteen at five widths from 320 to 1100 dp.
+- Removed the unreachable external-link arm from phone search; every result
+  href is internal.
+- Phone coverage floors raised to 99.95/97.3/99.7/99.95 with 99.98% measured
+  statements; `docs/UX_COVERAGE.md` now cites a test in every folded cell.
+  `EVIDENCE.md` §96.
+
 ### Coverage ratchet and the UX coverage matrix (#183)
 
 - `docs/UX_COVERAGE.md` maps every web route (48, pages and API handlers) and

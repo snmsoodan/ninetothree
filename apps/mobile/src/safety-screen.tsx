@@ -8,6 +8,7 @@ import {
   LinkRow,
   Screen,
   SectionHeader,
+  type Layout,
   useTheme,
 } from "@ninetothree/ui-native";
 import type { SafetyModel } from "./safety";
@@ -27,14 +28,15 @@ export interface SafetyHandlers {
 export interface SafetyProps {
   model: SafetyModel;
   handlers: SafetyHandlers;
+  layout?: Layout;
   testID?: string;
 }
 
-export function Safety({ model, handlers, testID = "screen-safety" }: SafetyProps) {
+export function Safety({ model, handlers, layout, testID = "screen-safety" }: SafetyProps) {
   const theme = useTheme();
 
   return (
-    <Screen scroll testID={testID}>
+    <Screen scroll layout={layout} testID={testID}>
       <Heading level={1}>{model.heading}</Heading>
       <Body muted>{model.intro}</Body>
 

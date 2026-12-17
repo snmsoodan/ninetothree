@@ -9,6 +9,7 @@ import {
   LinkRow,
   Screen,
   SectionHeader,
+  type Layout,
   useTheme,
 } from "@ninetothree/ui-native";
 
@@ -33,13 +34,14 @@ export interface ReadHandlers {
 export interface ReadIndexProps {
   model: ReadIndexView;
   handlers: Pick<ReadHandlers, "onOpenHref">;
+  layout?: Layout;
 }
 
-export function ReadIndex({ model, handlers }: ReadIndexProps) {
+export function ReadIndex({ model, handlers, layout }: ReadIndexProps) {
   const theme = useTheme();
 
   return (
-    <Screen testID="screen-read-index">
+    <Screen layout={layout} testID="screen-read-index">
       <View style={{ gap: 4 }}>
         <Heading level={1}>{model.heading}</Heading>
         <Body muted>{model.intro}</Body>
@@ -66,14 +68,16 @@ export function ReadIndex({ model, handlers }: ReadIndexProps) {
 export function ReadArticle({
   model,
   handlers,
+  layout,
 }: {
   model: ReadArticleModel;
   handlers: ReadHandlers;
+  layout?: Layout;
 }) {
   const theme = useTheme();
 
   return (
-    <Screen testID="screen-read-article">
+    <Screen layout={layout} testID="screen-read-article">
       <LinkRow label={model.back} onPress={handlers.onBack} testID="read-back" />
       <Heading level={1}>{model.title}</Heading>
 

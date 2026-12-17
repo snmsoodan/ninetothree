@@ -40,6 +40,7 @@ export default defineConfig({
         "src/search-screen.tsx",
         "src/safety.ts",
         "src/safety-screen.tsx",
+        "src/onboarding-screen.tsx",
         "src/today.ts",
         "src/today-screen.tsx",
         "src/triage.ts",
@@ -63,11 +64,11 @@ export default defineConfig({
       /**
        * Locked to what the suite actually draws. The small number of misses
        * left are defensive arms no shipped content reaches — a pack with no
-       * subtitle, an appointment with no note, an outbound search hit (the
-       * index only emits routes), and fallbacks in `read.ts`, `safety.ts`,
+       * subtitle, an appointment with no note, and fallbacks in `read.ts`,
+       * `safety.ts`,
        * `routes.ts` and `week.ts`. `EVIDENCE.md` §77 records the gap.
        */
-      thresholds: { statements: 99.9, branches: 96.5, functions: 99.6, lines: 99.9 },
+      thresholds: { statements: 99.95, branches: 97.3, functions: 99.7, lines: 99.95 },
     },
   },
 });

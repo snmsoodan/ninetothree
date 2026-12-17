@@ -80,17 +80,6 @@ describe("Search", () => {
     expect(spies.onOpen).toHaveBeenCalledWith(row);
   });
 
-  it("promises a browser only for an external hit", () => {
-    const base = build("car seat");
-    const row = base.rows[0];
-    if (!row) throw new Error("no results");
-    const external = { ...row, id: `${row.id}-external`, external: true };
-    const internal = { ...row, id: `${row.id}-internal`, external: false };
-    draw({ ...base, rows: [external, internal] });
-    expect(screen.getByTestId(`search-hit-${external.id}`)).toBeTruthy();
-    expect(screen.getByTestId(`search-hit-${internal.id}`)).toBeTruthy();
-  });
-
   it("says nothing here, and offers the way out, when a word finds nothing", () => {
     const value = build("qzxqzxqzx");
     draw(value);

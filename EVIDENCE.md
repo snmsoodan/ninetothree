@@ -3868,3 +3868,48 @@ except Today, Week, Library and Triage, which have real width-mode tests. A
 cell marked `n/a` is an explicit gap, not coverage. No real-device,
 screen-reader or usability study is claimed here; see §94 for the browser
 layers and §91 for the device runs.
+
+---
+
+## 96. Remaining mobile parity gaps closed (issue #193)
+
+**What was built.** The last code gaps recorded in §95 are closed.
+
+- **Mobile onboarding is real.** `apps/mobile/src/onboarding-screen.tsx` now
+  carries the same flow, copy and persistence as the web
+  `OnboardingFlow.tsx`: who is reading (parent or partner), the stage
+  question, the expected date with the 28-week shortcut, the draft with
+  feeding and triage answers, country detection and the summary. Finishing
+  saves the profile and pushes to `/today` exactly once. The skeleton and
+  `skeleton-screen.tsx` are gone and `app/onboarding.tsx` renders the real
+  screen. 28 tests cover the walk, and the screen is at 100% statements,
+  branches, functions and lines. The parity manifest now marks
+  `/onboarding` full parity and checks its nine blocks in render order.
+- **Country helpers are shared.** `countryFromTimeZone`,
+  `countryFromLanguage`, `detectCountry`, `countryName` and `isCovered`
+  moved from `apps/web/src/lib/country.ts` into
+  `packages/domain/src/country.ts` with their own tests, so both clients
+  detect and name a country through one implementation.
+- **Every mobile screen takes a fold layout.** The ten screens that did not
+  forward a `layout` prop now do, and `apps/mobile/src/foldables.test.tsx`
+  renders all sixteen phone screens at 320, 390, 700, 900 and 1100 dp and
+  asserts nothing crosses the crease at each width.
+- **The dead external search arm is gone.** `SearchRow.external`, the
+  external-link branch in `app/search.tsx` and the external accessibility
+  hint were unreachable because the search index only emits internal hrefs.
+  The search tests now assert every result href is internal.
+
+**Suites and floors.** On this machine: domain 16 files, 248 tests; web 86
+files, 1,105 tests, 99.25% statements, 96.67% branches, 99.72% functions,
+99.25% lines (floors 99/99/95/99); mobile 49 files, 575 tests, 99.98%
+statements, 97.36% branches, 99.71% functions, 99.98% lines, with the phone
+floors raised to 99.95% statements, 97.3% branches, 99.7% functions and
+99.95% lines. `pnpm ux:coverage:check` passes with 48 web routes, 21 mobile
+screens, 552 state cells and 62 legend entries; the folded column now cites
+the fold suite on every phone screen and `/onboarding` cites the unit suite.
+
+**What it does not prove.** The remaining gaps are no longer dead code but
+things a test environment cannot stand in for: real devices and screen
+readers, real Safari, a sign-in round-trip with live Google and Apple
+credentials, browser states for API handlers, and the moderated usability
+work. The launch remains the #51 beta with real parents.

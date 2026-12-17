@@ -4,10 +4,9 @@
  * The web fetches `/search-index.json` after it paints. A phone has the packs
  * and the links in the bundle already, so the index is built once at start-up
  * from the same `buildIndex` the generator runs, and a search works in a
- * tunnel. A result that is a step or a week is a route; a link leaves the app.
+ * tunnel. Every result is a route inside the app.
  */
 import { useMemo, useState } from "react";
-import { Linking } from "react-native";
 import { useRouter } from "expo-router";
 import { LINKS } from "@ninetothree/content/link-registry";
 import { PACKS } from "@ninetothree/content/registry";
@@ -27,13 +26,7 @@ export default function SearchScreen() {
 
   const handlers: SearchHandlers = {
     onQueryChange: setQuery,
-    onOpen: (row: SearchRow) => {
-      if (row.external) {
-        void Linking.openURL(row.href);
-        return;
-      }
-      router.push(row.href as Href);
-    },
+    onOpen: (row: SearchRow) => router.push(row.href as Href),
   };
 
   return <Search model={model} handlers={handlers} />;
