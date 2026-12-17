@@ -31,8 +31,6 @@ export interface SearchRow {
   /** The line under the title: which week it belongs to, or the library. */
   line: string;
   href: string;
-  /** A result with a URL leaves the app; everything else is a route. */
-  external: boolean;
 }
 
 export interface SearchModel {
@@ -80,7 +78,6 @@ export function searchModel({ docs, query }: SearchInput): SearchModel {
       // the route and drops the anchor, because a tab has no scroll position
       // to restore.
       href: hit.href.split("#")[0] ?? hit.href,
-      external: /^https?:\/\//.test(hit.href),
     })),
   };
 }

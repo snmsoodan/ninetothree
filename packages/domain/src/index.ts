@@ -39,6 +39,13 @@ export {
   migrateSnoozed,
 } from "./migrate";
 export { createStore, type Store } from "./store";
+export {
+  countryFromLanguage,
+  countryFromTimeZone,
+  countryName,
+  detectCountry,
+  isCovered,
+} from "./country";
 export { memoryIO, type StoreIO } from "./io";
 export {
   chosenOption,

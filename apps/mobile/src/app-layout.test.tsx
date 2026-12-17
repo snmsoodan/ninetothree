@@ -250,9 +250,9 @@ describe("the week tab and onboarding route", () => {
     expect(screen.getByTestId("redirect").getAttribute("data-href")).toBe("/today");
   });
 
-  it("draws the onboarding skeleton", () => {
+  it("draws the onboarding flow", () => {
     renderRoute(<OnboardingScreen />);
     expect(screen.getByTestId("screen-onboarding")).toBeTruthy();
-    expect(screen.getByText("Welcome")).toBeTruthy();
+    expect(screen.getByText("Who is reading?")).toBeTruthy();
   });
 });

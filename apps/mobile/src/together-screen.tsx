@@ -9,6 +9,7 @@ import {
   Heading,
   LinkRow,
   Screen,
+  type Layout,
   useTheme,
 } from "@ninetothree/ui-native";
 
@@ -45,6 +46,7 @@ export interface TogetherHandlers {
 export interface TogetherProps {
   model: TogetherView;
   handlers: TogetherHandlers;
+  layout?: Layout;
   testID?: string;
 }
 
@@ -159,12 +161,12 @@ function AppointmentRow({ line }: { line: AppointmentLine }) {
   );
 }
 
-export function Together({ model, handlers, testID = "screen-together" }: TogetherProps) {
+export function Together({ model, handlers, layout, testID = "screen-together" }: TogetherProps) {
   const theme = useTheme();
 
   if (model.state !== "ready") {
     return (
-      <Screen testID={testID}>
+      <Screen layout={layout} testID={testID}>
         <Heading level={1}>{model.heading}</Heading>
         <Body muted>{model.intro}</Body>
         <Callout
@@ -189,7 +191,7 @@ export function Together({ model, handlers, testID = "screen-together" }: Togeth
   }
 
   return (
-    <Screen testID={testID}>
+    <Screen layout={layout} testID={testID}>
       <Heading level={1}>{model.heading}</Heading>
       <Body muted>{model.intro}</Body>
 

@@ -10,6 +10,7 @@ import {
   Screen,
   Sheet,
   TextField,
+  type Layout,
   useTheme,
 } from "@ninetothree/ui-native";
 import type { Persona } from "@ninetothree/content/core";
@@ -50,6 +51,7 @@ export interface SettingsHandlers {
 export interface SettingsProps {
   model: SettingsModel;
   handlers: SettingsHandlers;
+  layout?: Layout;
   testID?: string;
 }
 
@@ -138,12 +140,12 @@ function Choices({
   );
 }
 
-export function Settings({ model, handlers, testID = "screen-settings" }: SettingsProps) {
+export function Settings({ model, handlers, layout, testID = "screen-settings" }: SettingsProps) {
   const [erasing, setErasing] = useState(false);
 
   if (!model.ready) {
     return (
-      <Screen testID={testID}>
+      <Screen layout={layout} testID={testID}>
         <Heading level={1}>{model.heading}</Heading>
         <Body muted>{model.intro}</Body>
       </Screen>
@@ -151,7 +153,7 @@ export function Settings({ model, handlers, testID = "screen-settings" }: Settin
   }
 
   return (
-    <Screen testID={testID}>
+    <Screen layout={layout} testID={testID}>
       <View style={{ gap: 4 }}>
         <Heading level={1}>{model.heading}</Heading>
         <Body muted>{model.intro}</Body>

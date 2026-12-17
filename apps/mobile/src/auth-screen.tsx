@@ -6,7 +6,7 @@
  */
 import { View } from "react-native";
 
-import { Body, Button, Card, CardBody, Heading, Screen } from "@ninetothree/ui-native";
+import { Body, Button, Card, CardBody, Heading, Screen, type Layout } from "@ninetothree/ui-native";
 import type { Session } from "./auth";
 
 export type AuthPhase = "signed-out" | "working" | "refused" | "cancelled" | "signed-in";
@@ -19,6 +19,7 @@ export interface AuthScreenProps {
   onGoogle: () => void;
   onApple: () => void;
   onSignOut: () => void;
+  layout?: Layout;
   testID?: string;
 }
 
@@ -29,6 +30,7 @@ export function AuthScreen({
   onGoogle,
   onApple,
   onSignOut,
+  layout,
   testID = "screen-signin",
 }: AuthScreenProps) {
   const working = phase === "working";
@@ -36,7 +38,7 @@ export function AuthScreen({
   if (session) {
     const who = session.user.name || session.user.email || "this device";
     return (
-      <Screen testID={testID}>
+      <Screen layout={layout} testID={testID}>
         <View style={{ gap: 4 }}>
           <Heading level={1}>Signed in</Heading>
           <Body
@@ -55,7 +57,7 @@ export function AuthScreen({
   }
 
   return (
-    <Screen testID={testID}>
+    <Screen layout={layout} testID={testID}>
       <View style={{ gap: 4 }}>
         <Heading level={1}>Sign in</Heading>
         <Body muted>

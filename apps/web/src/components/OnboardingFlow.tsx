@@ -21,8 +21,15 @@ import {
   useHydrated,
   type OnboardingStep,
 } from "@/lib/store";
-import { PERSONA_NOTE, PERSONA_ORDER, dateQuestion, statusOptions } from "@ninetothree/domain";
-import { countryName, detectCountry, isCovered } from "@/lib/country";
+import {
+  PERSONA_NOTE,
+  PERSONA_ORDER,
+  countryName,
+  dateQuestion,
+  detectCountry,
+  isCovered,
+  statusOptions,
+} from "@ninetothree/domain";
 import { localDate } from "@/lib/reminders";
 import { HelpNow } from "./HelpNow";
 

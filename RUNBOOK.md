@@ -625,14 +625,14 @@ the Verify CI job runs after `pnpm test`. It fails when:
 `pnpm test` runs both Vitest suites with v8 coverage and fails below the
 thresholds in `apps/web/vitest.config.ts` and `apps/mobile/vitest.config.ts`.
 The floors are 99% statements, 99% functions, 95% branches and 99% lines for
-the web (routes included), and 99.9% statements, 96.5% branches, 99.6%
-functions and 99.9% lines for the phone.
+the web (routes included), and 99.95% statements, 97.3% branches, 99.7%
+functions and 99.95% lines for the phone.
 
 - Never lower a threshold to land a change. Add the missing test instead.
 - When you close a gap and the measured numbers rise, raise the floor in the
   same PR.
 - The current measured numbers and the remaining defensive branches are in
-  `EVIDENCE.md` §95.
+  `EVIDENCE.md` §95–§96.
 
 ### 18.3 What the matrix does not cover
 
@@ -641,6 +641,8 @@ functions and 99.9% lines for the phone.
 - Real devices, screen readers and moderated usability sessions are not in
   the matrix; see `EVIDENCE.md` §91 (native device runs) and §94 (browser
   layers), and RUNBOOK §16–§17 for how to run them.
-- Onboarding is the #157 skeleton and its cells say so. Fold layouts are
-  tested only on Today, Week, Library and Triage; other mobile screens record
-  `n/a` in the folded column. Browser states for API handlers are `n/a`.
+- Every mobile screen, onboarding included, records a folded test in the
+  matrix; the fold suite renders all sixteen at five widths. Browser states
+  for API handlers are `n/a`, as are the states a screen cannot reach. Real
+  devices, screen readers, real Safari, a live sign-in round-trip and
+  moderated sessions remain outside the matrix.

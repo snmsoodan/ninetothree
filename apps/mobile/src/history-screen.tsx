@@ -9,6 +9,7 @@ import {
   LinkRow,
   Screen,
   SectionHeader,
+  type Layout,
   useTheme,
 } from "@ninetothree/ui-native";
 
@@ -30,14 +31,15 @@ export interface HistoryHandlers {
 export interface HistoryProps {
   model: HistoryView;
   handlers: HistoryHandlers;
+  layout?: Layout;
   testID?: string;
 }
 
-export function History({ model, handlers, testID = "screen-history" }: HistoryProps) {
+export function History({ model, handlers, layout, testID = "screen-history" }: HistoryProps) {
   const theme = useTheme();
 
   return (
-    <Screen testID={testID}>
+    <Screen layout={layout} testID={testID}>
       <View style={{ gap: 4 }}>
         <Heading level={1}>{model.heading}</Heading>
         <Body muted>{model.intro}</Body>

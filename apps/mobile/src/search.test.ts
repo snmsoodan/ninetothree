@@ -66,9 +66,8 @@ describe("searchModel", () => {
   it("keeps every result a route the app can open", () => {
     const value = model("car seat");
     for (const row of value.rows) {
-      expect(row.external).toBe(/^https?:\/\//.test(row.href));
       expect(row.href).not.toContain("#");
-      expect(row.href.startsWith("/") || row.external).toBe(true);
+      expect(row.href.startsWith("/")).toBe(true);
     }
   });
 

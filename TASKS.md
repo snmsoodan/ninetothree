@@ -485,6 +485,7 @@ ordered issues so each slice is independently testable:
 | 190 | A 503 maintenance page is not a broken link                 | verification — merged         |
 | 182 | Phone WebKit, Pixel, visual and story interaction UX        | verification — merged         |
 | 183 | Coverage ratchet and the UX coverage matrix                 | verification — merged         |
+| 193 | Remaining mobile parity gaps closed                         | verification — merged         |
 
 Issues 147–160 are merged: the token exchange, the token source, the machine,
 the primitives, the shell, every screen a parent reads, the device's own sign-in,
@@ -528,6 +529,12 @@ onboarding finishes (`EVIDENCE.md` §94).
 Issue #183 ratcheted both suites' coverage and made `docs/UX_COVERAGE.md` a
 gate: every web route and phone screen has a row and every state cell names
 the test that proves it or says `n/a` with a reason (`EVIDENCE.md` §95).
+
+Issue #193 closed the code gaps §95 recorded: the phone has the real
+onboarding flow at 100% coverage, country helpers are shared through
+`packages/domain`, every phone screen takes a fold layout and is rendered
+inside one half at five widths, and the unreachable external search arm is
+gone (`EVIDENCE.md` §96).
 
 158–160 make the three clients agree; 161–162 extend the phone alone. 161–162
 are marked "not parity" on purpose: the web has no push channel and no store, so

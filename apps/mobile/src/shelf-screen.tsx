@@ -9,6 +9,7 @@ import {
   LinkRow,
   Screen,
   TextField,
+  type Layout,
   useTheme,
 } from "@ninetothree/ui-native";
 import type { ShelfPin } from "@ninetothree/domain";
@@ -37,6 +38,7 @@ export interface ShelfHandlers {
 export interface ShelfProps {
   model: ShelfView;
   handlers: ShelfHandlers;
+  layout?: Layout;
   testID?: string;
 }
 
@@ -151,11 +153,11 @@ function PinCard({
   );
 }
 
-export function Shelf({ model, handlers, testID = "screen-shelf" }: ShelfProps) {
+export function Shelf({ model, handlers, layout, testID = "screen-shelf" }: ShelfProps) {
   const theme = useTheme();
 
   return (
-    <Screen testID={testID}>
+    <Screen layout={layout} testID={testID}>
       <Heading level={1}>{model.heading}</Heading>
       <Body muted>{model.intro}</Body>
 

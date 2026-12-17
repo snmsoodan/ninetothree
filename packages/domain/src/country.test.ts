@@ -52,7 +52,6 @@ describe("countryFromLanguage", () => {
 });
 
 describe("detectCountry", () => {
-  /** The machine running the tests has a zone of its own; pin it. */
   function stubZone(zone: string) {
     vi.stubGlobal("Intl", {
       DateTimeFormat: () => ({ resolvedOptions: () => ({ timeZone: zone }) }),
@@ -60,12 +59,11 @@ describe("detectCountry", () => {
   }
 
   function stubLanguage(language: string) {
-    Object.defineProperty(window.navigator, "language", { value: language, configurable: true });
+    vi.stubGlobal("navigator", { language });
   }
 
   afterEach(() => {
     vi.unstubAllGlobals();
-    stubLanguage("en-US");
   });
 
   it("reads the country from the time zone", () => {
@@ -75,6 +73,7 @@ describe("detectCountry", () => {
 
   it("falls back to the language when the zone says nothing", () => {
     stubZone("UTC");
+    stubLanguage("en-US");
     expect(detectCountry()).toBe("US");
   });
 

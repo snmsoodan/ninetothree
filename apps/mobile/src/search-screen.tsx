@@ -1,5 +1,14 @@
 import { Pressable, Text, View } from "react-native";
-import { Body, Card, CardBody, Heading, Screen, TextField, useTheme } from "@ninetothree/ui-native";
+import {
+  Body,
+  Card,
+  CardBody,
+  Heading,
+  Screen,
+  TextField,
+  type Layout,
+  useTheme,
+} from "@ninetothree/ui-native";
 import type { SearchModel, SearchRow } from "./search";
 
 /**
@@ -19,14 +28,15 @@ export interface SearchHandlers {
 export interface SearchProps {
   model: SearchModel;
   handlers: SearchHandlers;
+  layout?: Layout;
   testID?: string;
 }
 
-export function Search({ model, handlers, testID = "screen-search" }: SearchProps) {
+export function Search({ model, handlers, layout, testID = "screen-search" }: SearchProps) {
   const theme = useTheme();
 
   return (
-    <Screen testID={testID}>
+    <Screen layout={layout} testID={testID}>
       <Heading level={1}>{model.heading}</Heading>
       <Body muted>{model.intro}</Body>
 
@@ -79,7 +89,6 @@ export function Search({ model, handlers, testID = "screen-search" }: SearchProp
                 <Pressable
                   accessibilityRole="link"
                   accessibilityLabel={row.title}
-                  accessibilityHint={row.external ? "Opens in your browser" : undefined}
                   onPress={() => handlers.onOpen(row)}
                   testID={`search-hit-${row.id}`}
                   style={{ minHeight: 44, justifyContent: "center" }}
