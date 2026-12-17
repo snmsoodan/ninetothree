@@ -549,6 +549,13 @@ appointments and web onboarding explain the expected format. Verified in
 tests and on the iOS 17.2 simulator; the physical iPhone Release install was
 rechecked (`EVIDENCE.md` §98).
 
+Issue #199 made phone sign-in failures honest: a build without Google
+client IDs or Apple capability, an unconfigured exchange route, or an
+unreachable server now says which case applies instead of "Closed without
+signing in." Provider configuration gained the Apple prebuild plugin and a
+generated Google iOS URL scheme; live Google/Apple round trips still need
+external credentials (`EVIDENCE.md` §99).
+
 158–160 make the three clients agree; 161–162 extend the phone alone. 161–162
 are marked "not parity" on purpose: the web has no push channel and no store, so
 they extend the phone without adding a web obligation. Nothing here changes the free-product decision: the apps are the same product with

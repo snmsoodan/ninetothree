@@ -20,15 +20,18 @@ export interface SecureStorePort {
   deleteItem(key: string): Promise<void>;
 }
 
-/** A provider's prompt, as the screen sees it: a token, a cancellation, or a refusal. */
+/** What one provider prompt came back with, independent of the server exchange. */
+export type ProviderOutcome =
+  { state: "token"; token: string } | { state: "cancelled" } | { state: "unavailable" };
+
+/** A provider's prompt, as the screen sees it. */
 export interface ProviderPort {
-  /** The ID token, or null when the person closed the prompt. */
-  request(): Promise<string | null>;
+  request(): Promise<ProviderOutcome>;
 }
 
 export interface Providers {
-  google(): Promise<string | null>;
-  apple(): Promise<string | null>;
+  google(): Promise<ProviderOutcome>;
+  apple(): Promise<ProviderOutcome>;
 }
 
 export interface AuthPorts {
@@ -43,7 +46,19 @@ export interface AuthPorts {
 export const SESSION_KEY = "ninetothree.session";
 
 export type SignInResult =
-  { state: "signed-in"; session: Session } | { state: "cancelled" } | { state: "refused" };
+  | { state: "signed-in"; session: Session }
+  | { state: "cancelled" }
+  | { state: "unavailable"; provider: NativeProvider }
+  | { state: "unconfigured" }
+  | { state: "unreachable" }
+  | { state: "refused" };
+
+/** What the exchange route said, or why it could not answer. */
+export type ExchangeResult =
+  | { state: "ok"; session: Session }
+  | { state: "unconfigured" }
+  | { state: "unreachable" }
+  | { state: "refused" };
 
 /** True when the row the server wrote is already over. An expired session is deleted, not shown. */
 export function isExpired(session: Session, now: Date): boolean {
@@ -75,33 +90,61 @@ export async function restoreSession(
  * Trade an ID token for a session.
  *
  * A 429 is a refusal like any other: the person can try again in a minute, and
- * a screen that says "Google said no" would be guessing.
+ * a screen that says "Google said no" would be guessing. A 503 carrying
+ * `not-configured` and a failed fetch are the server's problem or the network's,
+ * not the person's, so they stay distinct from a refusal.
  */
 export async function exchange(
   idToken: string,
   provider: NativeProvider,
   ports: Pick<AuthPorts, "fetch" | "baseUrl">,
-): Promise<Session | null> {
+): Promise<ExchangeResult> {
+  let response: Response;
   try {
-    const response = await ports.fetch(`${ports.baseUrl}/api/auth/native/exchange`, {
+    response = await ports.fetch(`${ports.baseUrl}/api/auth/native/exchange`, {
       method: "POST",
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify({ provider, idToken }),
     });
-    if (!response.ok) return null;
-    const parsed = NativeSession.safeParse(await response.json());
-    return parsed.success ? parsed.data : null;
   } catch {
-    return null;
+    return { state: "unreachable" };
+  }
+  if (!response.ok) {
+    if (response.status === 503) {
+      try {
+        const body: unknown = await response.json();
+        if (
+          body !== null &&
+          typeof body === "object" &&
+          "error" in body &&
+          body.error === "not-configured"
+        ) {
+          return { state: "unconfigured" };
+        }
+      } catch {
+        // A 503 that is not the route's JSON is a refusal like any other failure.
+      }
+    }
+    return { state: "refused" };
+  }
+  try {
+    const parsed = NativeSession.safeParse(await response.json());
+    return parsed.success ? { state: "ok", session: parsed.data } : { state: "refused" };
+  } catch {
+    return { state: "refused" };
   }
 }
 
 /** Ask the provider, then the server, then the store. The first failure decides the outcome. */
 export async function signIn(provider: NativeProvider, ports: AuthPorts): Promise<SignInResult> {
-  const token = await ports.providers[provider]().catch(() => null);
-  if (!token) return { state: "cancelled" };
-  const session = await exchange(token, provider, ports);
-  if (!session) return { state: "refused" };
+  const outcome = await ports.providers[provider]().catch((): ProviderOutcome => ({
+    state: "unavailable",
+  }));
+  if (outcome.state === "cancelled") return { state: "cancelled" };
+  if (outcome.state === "unavailable") return { state: "unavailable", provider };
+  const exchanged = await exchange(outcome.token, provider, ports);
+  if (exchanged.state !== "ok") return exchanged;
+  const session = exchanged.session;
   try {
     await ports.store.setItem(SESSION_KEY, JSON.stringify(session));
   } catch {

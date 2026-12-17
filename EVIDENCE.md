@@ -3946,3 +3946,51 @@ work. The launch remains the #51 beta with real parents.
 **Device and simulator.** On the iPhone 15 Pro iOS 17.2 simulator, a Maestro flow against the Release build (embedded JS bundle, not Metro) typed `"2"`, saw the inline date error without crashing, completed `2024-01-01`, saw the error clear after dismissing the keyboard, advanced through onboarding and reached Today. A Release build was also installed and launched on the physical iPhone 17 Pro Max; entering a date there was not automated because the ad hoc XCUITest runner is not trusted on the device and Maestro cannot drive a physical iPhone.
 
 **What it does not prove.** The simulator check confirms the embedded Release bundle on one iOS version and simulator; the physical-device check confirms the Release build installs and launches but did not exercise date entry on hardware. Screen-reader users and the Playwright suite were not re-run locally for this fix; CI runs the full gates.
+
+---
+
+## 99. Honest mobile sign-in states (issue #199)
+
+**What was built.** The Together tab's signed-out button opens `/signin`, where
+Google and Apple previously collapsed every failure into "Closed without
+signing in." The mobile auth layers now keep failure kinds distinct:
+
+- `ProviderOutcome` is `token`, `cancelled`, or `unavailable`. Missing Google
+  client IDs, prompt errors, Google success without an `id_token`, and Apple
+  errors other than `ERR_REQUEST_CANCELED` are `unavailable`; only a closed
+  sheet is `cancelled`.
+- `exchange` returns `ok`, `unconfigured`, `unreachable`, or `refused`. A 503
+  whose JSON says `error: "not-configured"` is `unconfigured`;
+  a failed fetch is `unreachable`; a 401/429 or malformed body is `refused`.
+- `AuthScreen` renders specific copy for Google unavailable, Apple unavailable,
+  server not configured, and server unreachable; it keeps the existing
+  `cancelled` and `refused` lines and keeps both provider buttons visible for
+  the Maestro flows.
+- `apps/mobile/app.json` includes `expo-apple-authentication`, whose prebuild
+  plugin writes `com.apple.developer.applesignin`. A new config plugin,
+  `apps/mobile/plugins/withGoogleIosScheme.js`, adds the reversed iOS Google
+  client ID scheme to `CFBundleURLTypes`, and `useConfiguredGoogle` passes that
+  scheme as the native `:/oauth2redirect` URI when the client ID is present.
+
+**Tests.** Targeted Vitest for `auth.test.ts`, `auth-providers.test.tsx`,
+`auth-screen.test.tsx` and `app-signin.test.tsx` passes (37 tests), covering
+provider outcome mapping including Apple cancel vs error, Google response types,
+the iOS redirect helper, missing Google, configured Google success/cancel/error
+and absent request, exchange 503/unreachable/refused/malformed bodies, all new
+screen phases and route mappings. Full `pnpm test` (mobile 49 files, 594
+tests, 99.98% statements / 97.39% branches / 99.71% functions / 99.98%
+lines), `pnpm typecheck`, `pnpm lint`, `pnpm format:check` and
+`pnpm ux:coverage:check` pass after rebasing onto `main`.
+
+**Prebuild check.** `expo prebuild --platform ios --no-install` with a synthetic
+`EXPO_PUBLIC_GOOGLE_IOS_CLIENT_ID` generated an entitlements file containing
+`com.apple.developer.applesignin` and an `Info.plist` URL scheme
+`com.googleusercontent.apps.<id>`. The generated `ios/` directory was removed
+after inspection.
+
+**What it does not prove.** There were no Google or Apple client credentials, no
+Apple developer team capability, and `ninetothree.com` did not resolve from this
+environment, so no live provider prompt or exchange round trip was performed.
+The exact Google native token exchange (`expo-auth-session` code flow with PKCE)
+against a real iOS client remains unverified until credentials exist; the UI now
+tells the person which external piece is missing instead of silently cancelling.

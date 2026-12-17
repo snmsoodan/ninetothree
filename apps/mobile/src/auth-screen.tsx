@@ -9,7 +9,16 @@ import { View } from "react-native";
 import { Body, Button, Card, CardBody, Heading, Screen, type Layout } from "@ninetothree/ui-native";
 import type { Session } from "./auth";
 
-export type AuthPhase = "signed-out" | "working" | "refused" | "cancelled" | "signed-in";
+export type AuthPhase =
+  | "signed-out"
+  | "working"
+  | "refused"
+  | "cancelled"
+  | "signed-in"
+  | "google-unavailable"
+  | "apple-unavailable"
+  | "unconfigured"
+  | "unreachable";
 
 export interface AuthScreenProps {
   session: Session | null;
@@ -34,6 +43,20 @@ export function AuthScreen({
   testID = "screen-signin",
 }: AuthScreenProps) {
   const working = phase === "working";
+  const notice =
+    phase === "refused"
+      ? "That did not go through. Nothing changed; try again when you like."
+      : phase === "cancelled"
+        ? "Closed without signing in."
+        : phase === "google-unavailable"
+          ? "Google sign-in isn't available in this build. It needs Google client IDs before it can open."
+          : phase === "apple-unavailable"
+            ? "Sign in with Apple isn't available in this build. It needs Sign in with Apple enabled when the app is built."
+            : phase === "unconfigured"
+              ? "The sign-in server isn't set up yet. Nothing changed; try again once it is."
+              : phase === "unreachable"
+                ? "Couldn't reach the sign-in server. Check your connection and try again."
+                : null;
 
   if (session) {
     const who = session.user.name || session.user.email || "this device";
@@ -83,10 +106,7 @@ export function AuthScreen({
             </Button>
           ) : null}
           {working ? <Body muted>Opening the provider…</Body> : null}
-          {phase === "refused" ? (
-            <Body muted>That did not go through. Nothing changed; try again when you like.</Body>
-          ) : null}
-          {phase === "cancelled" ? <Body muted>Closed without signing in.</Body> : null}
+          {notice ? <Body muted>{notice}</Body> : null}
         </CardBody>
       </Card>
 

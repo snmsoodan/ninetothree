@@ -9,6 +9,22 @@ changelog written after the fact from memory is a changelog nobody can trust.
 
 ## Unreleased
 
+### Honest mobile sign-in states (#199)
+
+- The phone's Google and Apple buttons no longer report "Closed without
+  signing in" when a provider is missing, errored, or the server cannot be
+  reached. Provider prompts return token/cancelled/unavailable; the exchange
+  separates 503 `not-configured` and network failure from refusal, and the
+  sign-in screen says which case applies.
+- `app.json` now applies `expo-apple-authentication` during prebuild, and a
+  small config plugin adds the reversed Google iOS client ID URL scheme when
+  `EXPO_PUBLIC_GOOGLE_IOS_CLIENT_ID` is present. iOS prompts use the matching
+  `:/oauth2redirect` URI.
+- No credentials or bypass login were added: a real round trip still requires
+  Google/Apple client IDs, Apple's Sign in with Apple capability, server
+  audience variables and a reachable HTTPS backend.
+- `EVIDENCE.md` §99.
+
 ### Onboarding date crash (#197)
 
 - Fixed the Release iOS crash when the birth or due date was typed one key at
