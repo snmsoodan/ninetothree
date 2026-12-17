@@ -100,9 +100,18 @@
   {
     "route": "/onboarding",
     "phone": "/onboarding",
-    "parity": "native-substitute",
-    "reason": "The route exists and opens the welcome copy, but the flow itself is still the shell's placeholder.",
-    "blocks": ["screen-onboarding"]
+    "parity": "full",
+    "blocks": [
+      "onboarding-help",
+      "onboarding-progress",
+      "onboarding-step",
+      "onboarding-date",
+      "onboarding-country",
+      "onboarding-feeding",
+      "onboarding-first",
+      "onboarding-summary",
+      "onboarding-show-me"
+    ]
   },
   {
     "route": "/signin",

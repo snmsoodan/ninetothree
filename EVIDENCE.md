@@ -3883,7 +3883,8 @@ layers and §91 for the device runs.
   saves the profile and pushes to `/today` exactly once. The skeleton and
   `skeleton-screen.tsx` are gone and `app/onboarding.tsx` renders the real
   screen. 28 tests cover the walk, and the screen is at 100% statements,
-  branches, functions and lines.
+  branches, functions and lines. The parity manifest now marks
+  `/onboarding` full parity and checks its nine blocks in render order.
 - **Country helpers are shared.** `countryFromTimeZone`,
   `countryFromLanguage`, `detectCountry`, `countryName` and `isCovered`
   moved from `apps/web/src/lib/country.ts` into
