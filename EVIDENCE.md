@@ -3994,3 +3994,49 @@ environment, so no live provider prompt or exchange round trip was performed.
 The exact Google native token exchange (`expo-auth-session` code flow with PKCE)
 against a real iOS client remains unverified until credentials exist; the UI now
 tells the person which external piece is missing instead of silently cancelling.
+
+## 100. Apple sign-in is opt-in, and free builds carry no paid entitlements (issue #202)
+
+**What was built.** Phone sign-in is Google-only unless a build explicitly
+opts in to Apple:
+
+- `appleSignInAvailable(platform, enabled)` in `auth-providers.ts` returns true
+  only for iOS with `EXPO_PUBLIC_APPLE_SIGN_IN=1`. The hook reads the build-time
+  flag, and `AuthScreen` hides the Apple button and drops the Apple copy when
+  it is false.
+- `apps/mobile/plugins/withAppleSignIn.js` removes
+  `com.apple.developer.applesignin` unless `EXPO_PUBLIC_APPLE_SIGN_IN=1`. It
+  must strip the entitlement because `expo-apple-authentication` still
+  auto-applies its prebuild plugin while the package is installed, even though
+  it is no longer listed in `app.json`.
+- `apps/mobile/plugins/withUniversalLinks.js` adds
+  `com.apple.developer.associated-domains` only when
+  `EXPO_PUBLIC_UNIVERSAL_LINKS_DOMAIN` is set. `ios.associatedDomains` moved
+  out of `app.json`, so an unregistered domain no longer puts a paid
+  capability into a local build.
+- `.maestro/07-sign-in.yaml` now always asserts that the Apple controls are
+  absent; `.env.example` and `RUNBOOK.md` document both opt-in switches.
+
+**Tests.** Targeted Vitest passes: `auth-providers.test.tsx` (7),
+`auth-screen.test.tsx` (10), `app-signin.test.tsx` (9), and the two plugin
+suites (4), covering the provider gate and the entitlement add/strip
+behaviour. `pnpm --filter @ninetothree/mobile typecheck` and `lint` pass.
+Full `pnpm test` passes (11 tasks; mobile 51 files, 599 tests, 99.98%
+statements / 97.39% branches / 99.71% functions / 99.98% lines),
+`pnpm typecheck`, `pnpm lint`, `pnpm ux:coverage:check` and `pnpm store:check`
+pass, and Prettier passes over the tracked project files and the new plugin
+files.
+
+**Prebuild check.** `expo prebuild --platform ios --no-install` with neither
+flag generated an empty entitlements dictionary. With
+`EXPO_PUBLIC_APPLE_SIGN_IN=1` and
+`EXPO_PUBLIC_UNIVERSAL_LINKS_DOMAIN=ninetothree.com`, the generated file
+contained `com.apple.developer.applesignin` and
+`com.apple.developer.associated-domains`. The generated `ios/` directory is
+gitignored.
+
+**What it does not prove.** There are still no Google OAuth client credentials
+and no live backend, so Google sign-in remains unavailable in a build until
+those are configured; Apple sign-in remains untested because the Apple
+Developer Program membership is not active. No App Store or Play submission
+was attempted.

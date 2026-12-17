@@ -556,6 +556,12 @@ signing in." Provider configuration gained the Apple prebuild plugin and a
 generated Google iOS URL scheme; live Google/Apple round trips still need
 external credentials (`EVIDENCE.md` §99).
 
+Issue #202 hid Apple sign-in unless a build opts in: the phone shows Google only
+by default, and prebuild strips the Apple and Associated Domains entitlements
+unless their environment flags are set, so a free personal Apple team can build
+and install for local testing. Live Google sign-in still needs free Google OAuth
+credentials, a reachable API URL and a rebuild (`EVIDENCE.md` §100).
+
 158–160 make the three clients agree; 161–162 extend the phone alone. 161–162
 are marked "not parity" on purpose: the web has no push channel and no store, so
 they extend the phone without adding a web obligation. Nothing here changes the free-product decision: the apps are the same product with

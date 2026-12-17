@@ -23,7 +23,7 @@ function draw(overrides: Partial<React.ComponentProps<typeof AuthScreen>> = {}) 
 }
 
 describe("the sign-in card", () => {
-  it("offers Google and Apple on iOS", () => {
+  it("offers Google and Apple when both providers can run", () => {
     const handlers = draw();
     fireEvent.click(screen.getByTestId("sign-in-google"));
     fireEvent.click(screen.getByTestId("sign-in-apple"));
@@ -31,9 +31,11 @@ describe("the sign-in card", () => {
     expect(handlers.onApple).toHaveBeenCalledOnce();
   });
 
-  it("hides Apple where the provider cannot run", () => {
+  it("hides Apple and keeps the copy accurate where the provider cannot run", () => {
     draw({ appleAvailable: false });
     expect(screen.queryByTestId("sign-in-apple")).toBeNull();
+    expect(screen.getByText(/No password to remember\./)).toBeTruthy();
+    expect(screen.queryByText(/third option/)).toBeNull();
   });
 
   it("says nothing about a closed prompt beyond that it closed", () => {

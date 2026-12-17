@@ -87,6 +87,15 @@ describe("the provider hooks", () => {
     await expect(result.current.apple()).resolves.toEqual({ state: "unavailable" });
   });
 
+  it("offers Apple only on iOS and only when the build opts in", async () => {
+    const { appleSignInAvailable } = await load();
+
+    expect(appleSignInAvailable("ios", "1")).toBe(true);
+    expect(appleSignInAvailable("ios", undefined)).toBe(false);
+    expect(appleSignInAvailable("ios", "0")).toBe(false);
+    expect(appleSignInAvailable("android", "1")).toBe(false);
+  });
+
   it("reports a provider error instead of calling it a closed sheet", async () => {
     const { appleErrorOutcome } = await load();
 

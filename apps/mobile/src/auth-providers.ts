@@ -47,6 +47,10 @@ export function googleOutcome(type: string, idToken: string | undefined): Provid
   return { state: "unavailable" };
 }
 
+export function appleSignInAvailable(platform: string, enabled: string | undefined): boolean {
+  return platform === "ios" && enabled === "1";
+}
+
 export function appleErrorOutcome(error: unknown): ProviderOutcome {
   const code =
     error !== null && typeof error === "object" && "code" in error ? String(error.code) : undefined;
@@ -122,5 +126,9 @@ export function useAuthProviders(): Providers & { appleAvailable: boolean } {
     }
   }, []);
 
-  return { google, apple, appleAvailable: Platform.OS === "ios" };
+  return {
+    google,
+    apple,
+    appleAvailable: appleSignInAvailable(Platform.OS, process.env.EXPO_PUBLIC_APPLE_SIGN_IN),
+  };
 }
