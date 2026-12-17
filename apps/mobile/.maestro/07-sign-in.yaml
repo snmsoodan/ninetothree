@@ -1,5 +1,5 @@
 appId: com.ninetothree.app
-name: Sign in offers Google, and Apple on iOS only
+name: Sign in offers Google, and Apple only when the build opts in
 tags:
   - smoke
 ---
@@ -25,17 +25,6 @@ tags:
 - assertVisible:
     id: "sign-in-google"
 - assertVisible: "Continue with Google"
-- runFlow:
-    when:
-      platform: iOS
-    commands:
-      - assertVisible:
-          id: "sign-in-apple"
-      - assertVisible: "Continue with Apple"
-- runFlow:
-    when:
-      platform: Android
-    commands:
-      - assertNotVisible:
-          id: "sign-in-apple"
-      - assertNotVisible: "Continue with Apple"
+- assertNotVisible:
+    id: "sign-in-apple"
+- assertNotVisible: "Continue with Apple"

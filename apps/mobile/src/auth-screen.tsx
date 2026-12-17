@@ -83,10 +83,9 @@ export function AuthScreen({
     <Screen layout={layout} testID={testID}>
       <View style={{ gap: 4 }}>
         <Heading level={1}>Sign in</Heading>
-        <Body muted>
-          So the shelf you keep on the phone is the shelf you keep in the browser. No password, no
-          third option to decide between.
-        </Body>
+        <Body
+          muted
+        >{`So the shelf you keep on the phone is the shelf you keep in the browser. ${appleAvailable ? "No password, no third option to decide between." : "No password to remember."}`}</Body>
       </View>
 
       <Card tone="raised">

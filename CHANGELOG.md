@@ -9,6 +9,20 @@ changelog written after the fact from memory is a changelog nobody can trust.
 
 ## Unreleased
 
+### Apple sign-in is opt-in, and free builds carry no paid entitlements (#202)
+
+- Phone sign-in now shows Google only unless a build sets
+  `EXPO_PUBLIC_APPLE_SIGN_IN=1`. iOS no longer offers a dead Apple button, and
+  the sign-in copy drops the Apple mention when that button is hidden.
+- `apps/mobile/plugins/withAppleSignIn.js` strips the
+  `com.apple.developer.applesignin` entitlement that
+  `expo-apple-authentication` adds automatically when the opt-in is absent.
+  `apps/mobile/plugins/withUniversalLinks.js` adds
+  `com.apple.developer.associated-domains` only when
+  `EXPO_PUBLIC_UNIVERSAL_LINKS_DOMAIN` is set. A free personal Apple team can
+  now prebuild and install the default Google-only app.
+- `EVIDENCE.md` §100.
+
 ### Honest mobile sign-in states (#199)
 
 - The phone's Google and Apple buttons no longer report "Closed without

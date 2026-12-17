@@ -11,7 +11,6 @@
     "ios": {
       "supportsTablet": true,
       "bundleIdentifier": "com.ninetothree.app",
-      "associatedDomains": ["applinks:ninetothree.com"],
       "infoPlist": {
         "ITSAppUsesNonExemptEncryption": false
       },
@@ -95,8 +94,9 @@
       ],
       "expo-sharing",
       "expo-secure-store",
-      "expo-apple-authentication",
-      "./plugins/withGoogleIosScheme"
+      "./plugins/withAppleSignIn",
+      "./plugins/withGoogleIosScheme",
+      "./plugins/withUniversalLinks"
     ],
     "experiments": {
       "typedRoutes": true
