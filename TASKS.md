@@ -542,6 +542,13 @@ Issue #195 added the code-able part of #51: `/feedback` with a signed-in form,
 two-week run, weekly check-in and ten interviews remain human work in #51;
 the weekly sender and scheduler stay deferred (`EVIDENCE.md` §97).
 
+Issue #197 fixed the Release iOS onboarding crash on the date step. Date
+validation is shared through `isIsoDate` in `packages/rules`, partial or
+impossible dates never reach stage math, and onboarding, settings,
+appointments and web onboarding explain the expected format. Verified in
+tests and on the iOS 17.2 simulator; the physical iPhone Release install was
+rechecked (`EVIDENCE.md` §98).
+
 158–160 make the three clients agree; 161–162 extend the phone alone. 161–162
 are marked "not parity" on purpose: the web has no push channel and no store, so
 they extend the phone without adding a web obligation. Nothing here changes the free-product decision: the apps are the same product with

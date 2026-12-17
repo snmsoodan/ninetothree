@@ -28,10 +28,30 @@ export interface Stage {
 export type StageInput =
   { status: "pregnant"; dueDate: string } | { status: "parent"; birthDate: string };
 
+/**
+ * Whether `value` is a real calendar date written as YYYY-MM-DD.
+ *
+ * Text fields receive one character at a time, and a date like "2026-02-31"
+ * is not a date even though it has the right shape. Both are refused before
+ * they reach a stage calculation.
+ */
+export function isIsoDate(value: string): boolean {
+  return parseIsoDate(value) !== null;
+}
+
+function parseIsoDate(value: string): Date | null {
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(value)) return null;
+  const year = Number(value.slice(0, 4));
+  const month = Number(value.slice(5, 7));
+  const day = Number(value.slice(8, 10));
+  const date = new Date(Date.UTC(year, month - 1, day));
+  return date.toISOString().slice(0, 10) === value ? date : null;
+}
+
 function toUtcDate(iso: string): Date {
-  const [year, month, day] = iso.split("-").map(Number);
-  if (!year || !month || !day) throw new Error(`Invalid date: ${iso}`);
-  return new Date(Date.UTC(year, month - 1, day));
+  const date = parseIsoDate(iso);
+  if (!date) throw new Error(`Invalid date: ${iso}`);
+  return date;
 }
 
 function daysBetween(from: Date, to: Date): number {

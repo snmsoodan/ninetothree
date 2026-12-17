@@ -31,6 +31,7 @@ import {
   type AppState,
   type ScheduleItem,
 } from "@ninetothree/domain";
+import { isIsoDate } from "@ninetothree/rules";
 
 /**
  * Appointments, decided once.
@@ -136,7 +137,7 @@ export const EMPTY_DRAFT: AppointmentDraft = { label: "", date: "", who: "", not
 
 /** A draft is saveable when it has the two things the list needs to show it. */
 export function canSave(draft: AppointmentDraft): boolean {
-  return draft.label.trim() !== "" && draft.date !== "";
+  return draft.label.trim() !== "" && isIsoDate(draft.date);
 }
 
 /** The payload the store takes, trimmed and without empty extras. */

@@ -22,6 +22,7 @@ import {
   computeStage,
   feedingBand,
   feedingQuestion,
+  isIsoDate,
   FEEDING_CHOICES,
   type Country,
   type Profile,
@@ -130,6 +131,7 @@ function StartingAt({
   date: string;
   today: string;
 }) {
+  if (!isIsoDate(date)) return <>Not set</>;
   const stage = computeStage(
     status === "pregnant"
       ? { status: "pregnant", dueDate: date }
@@ -208,13 +210,15 @@ export function Onboarding({
 
   const { label: dateLabel, hint: dateHint } = dateQuestion(persona, status);
   const statusAnswers = statusOptions(persona);
+  const dateValid = isIsoDate(date);
 
   // The date step allows a future due date and a birth date up to today, so an
-  // empty date is the only case with no stage to speak of. That reads as
+  // incomplete date is the only case with no stage to speak of. That reads as
   // pregnancy, which is what the question would ask if they were answering it
-  // two screens ago.
+  // two screens ago. Typing happens one character at a time, so a partial date
+  // must not reach the stage calculation.
   const band = feedingBand(
-    date === ""
+    !dateValid
       ? null
       : status === "pregnant"
         ? { status: "pregnant", dueDate: date }
@@ -385,6 +389,20 @@ export function Onboarding({
             placeholder="YYYY-MM-DD"
             testID="onboarding-date"
           />
+          {date !== "" && !dateValid ? (
+            <Text
+              accessibilityRole="alert"
+              testID="onboarding-date-error"
+              style={{
+                fontFamily: theme.fontFamily.sans,
+                fontSize: theme.fontSize.sm,
+                lineHeight: theme.lineHeight.sm,
+                color: theme.color.red,
+              }}
+            >
+              Use a full date in YYYY-MM-DD format.
+            </Text>
+          ) : null}
           {status === "pregnant" ? (
             <Button
               variant="quiet"
@@ -400,7 +418,7 @@ export function Onboarding({
               Back
             </Button>
             <Button
-              disabled={!date}
+              disabled={!dateValid}
               onPress={() => setStep("country")}
               testID="onboarding-continue"
             >
@@ -546,7 +564,7 @@ export function Onboarding({
             >
               Back
             </Button>
-            <Button size="lg" onPress={finish} testID="onboarding-show-me">
+            <Button size="lg" disabled={!dateValid} onPress={finish} testID="onboarding-show-me">
               Show me
             </Button>
           </Actions>

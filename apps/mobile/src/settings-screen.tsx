@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { Pressable, Text, View } from "react-native";
 import {
   Body,
@@ -14,6 +14,7 @@ import {
   useTheme,
 } from "@ninetothree/ui-native";
 import type { Persona } from "@ninetothree/content/core";
+import { isIsoDate } from "@ninetothree/rules";
 import { PROFILE_NOT_SET, type ReadingPrefs, type SettingChoice } from "@ninetothree/domain";
 
 import type { SettingsModel } from "./settings";
@@ -142,6 +143,11 @@ function Choices({
 
 export function Settings({ model, handlers, layout, testID = "screen-settings" }: SettingsProps) {
   const [erasing, setErasing] = useState(false);
+  const [dateDraft, setDateDraft] = useState(model.dates.value);
+
+  useEffect(() => {
+    setDateDraft(model.dates.value);
+  }, [model.dates.value]);
 
   if (!model.ready) {
     return (
@@ -190,10 +196,17 @@ export function Settings({ model, handlers, layout, testID = "screen-settings" }
         />
         <TextField
           label={model.dates.label}
-          value={model.dates.value}
-          onChangeText={handlers.onDate}
+          value={dateDraft}
+          onChangeText={(value) => {
+            setDateDraft(value);
+            if (isIsoDate(value)) handlers.onDate(value);
+          }}
           placeholder="YYYY-MM-DD"
-          hint={model.dates.where}
+          hint={
+            dateDraft !== "" && !isIsoDate(dateDraft)
+              ? "Use a full date in YYYY-MM-DD format."
+              : model.dates.where
+          }
           testID="settings-date"
         />
       </View>

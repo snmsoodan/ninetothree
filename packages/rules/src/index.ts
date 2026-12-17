@@ -1,5 +1,6 @@
 export {
   computeStage,
+  isIsoDate,
   stageLabel,
   gestationalDays,
   daysUntilDue,
