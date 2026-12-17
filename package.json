@@ -27,6 +27,7 @@
     "db:status": "pnpm --filter @ninetothree/db db:status",
     "db:seed": "pnpm --filter @ninetothree/db db:seed",
     "db:purge": "pnpm --filter @ninetothree/db db:purge",
+    "db:feedback": "pnpm --filter @ninetothree/db db:feedback",
     "content:validate": "pnpm --filter @ninetothree/content validate",
     "content:registry": "pnpm --filter @ninetothree/content registry",
     "content:registry:check": "pnpm --filter @ninetothree/content registry:check",

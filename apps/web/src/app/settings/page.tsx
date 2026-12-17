@@ -270,6 +270,21 @@ export default function SettingsPage() {
           </div>
         </section>
 
+        <section aria-labelledby="feedback-heading" className="mt-10">
+          <h2 id="feedback-heading" className="font-display text-2xl text-ink">
+            Help us make it better
+          </h2>
+          <p className="mt-2 text-sm text-ink-muted">
+            During the beta, a note about what worked or what was missing goes straight to the
+            people building this.
+          </p>
+          <div className="mt-3">
+            <ButtonLink href="/feedback" variant="secondary">
+              Send feedback
+            </ButtonLink>
+          </div>
+        </section>
+
         <section aria-labelledby="data-heading" className="mt-10">
           <h2 id="data-heading" className="font-display text-2xl text-ink">
             Your data

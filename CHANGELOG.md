@@ -9,6 +9,18 @@ changelog written after the fact from memory is a changelog nobody can trust.
 
 ## Unreleased
 
+### Beta feedback form (#195)
+
+- Added `/feedback`, a signed-in form for beta notes with an optional 1–5
+  rating, the parent's current stage attached automatically and a link from
+  Settings. Signed-out visitors get sign-in and email links instead.
+- Added `feedback` (migration `0011`) with self-only RLS, cascade on account
+  deletion, account export and CSV inclusion, plus `POST /api/feedback` with
+  shared Zod validation.
+- Added `pnpm db:feedback` for the beta owner to read submissions. No
+  analytics or tracking was added; the privacy page discloses the note.
+- `EVIDENCE.md` §97.
+
 ### Remaining mobile parity gaps (#193)
 
 - The phone has the real onboarding flow now — same questions, draft,

@@ -459,6 +459,36 @@ export const reminders = pgTable(
 );
 
 /**
+ * A message from a signed-in parent on /feedback.
+ *
+ * Self-only: feedback is something one person told us, not something a
+ * household shares. `stageLabel` is free text because it is the parent's own
+ * local week or month, which the server does not track.
+ */
+export const feedback = pgTable(
+  "feedback",
+  {
+    id: uuid("id").primaryKey().defaultRandom(),
+    userId: uuid("user_id")
+      .notNull()
+      .references(() => users.id, { onDelete: "cascade" }),
+    rating: integer("rating"),
+    message: text("message").notNull(),
+    stageLabel: text("stage_label"),
+    createdAt,
+  },
+  (t) => [
+    index("feedback_user_time_idx").on(t.userId, t.createdAt.desc()),
+    check("feedback_rating_check", sql`${t.rating} is null or ${t.rating} between 1 and 5`),
+    check("feedback_message_check", sql`char_length(${t.message}) between 1 and 4000`),
+    check(
+      "feedback_stage_check",
+      sql`${t.stageLabel} is null or char_length(${t.stageLabel}) <= 80`,
+    ),
+  ],
+);
+
+/**
  * One row per install. The token is what APNs and FCM know the phone by; the
  * household is what every read and every query is scoped to. A phone that
  * signs into another household moves its row rather than leaving a stale copy
@@ -615,6 +645,7 @@ export const TABLES = [
   deviceTokens,
   subscriptions,
   featureFlags,
+  feedback,
   contentEvents,
   accounts,
   sessions,

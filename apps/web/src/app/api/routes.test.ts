@@ -20,6 +20,7 @@ import {
 } from "./account/delete/route";
 import { GET as exportRoute } from "./account/export/route";
 import { GET as devicesGet, POST as devicesPost, DELETE as devicesDelete } from "./devices/route";
+import { POST as feedbackPost } from "./feedback/route";
 import { GET as householdGet } from "./household/route";
 import { GET as togetherGet } from "./household/together/route";
 import { POST as pinsPost } from "./household/pins/route";
@@ -49,6 +50,7 @@ describe("route auth gates", () => {
       () => devicesGet(req()),
       () => devicesPost(req()),
       () => devicesDelete(req()),
+      () => feedbackPost(req()),
       () => householdGet(req()),
       () => togetherGet(req()),
       () => pinsPost(req()),
@@ -484,5 +486,47 @@ describe("auth helper routes", () => {
       if (previous.secret === undefined) delete process.env.AUTH_SECRET;
       else process.env.AUTH_SECRET = previous.secret;
     }
+  });
+});
+
+describe("feedback", () => {
+  it("stores a message, accepts a rating, and rejects bad input or a stranger", async () => {
+    const me = await signInAs();
+
+    const bad = await feedbackPost(
+      me.request("/api/feedback", {
+        method: "POST",
+        body: JSON.stringify({ rating: 6, message: "" }),
+      }),
+    );
+    expect(bad.status).toBe(400);
+
+    const broken = await feedbackPost(
+      me.request("/api/feedback", { method: "POST", body: "not json" }),
+    );
+    expect(broken.status).toBe(400);
+
+    const saved = await feedbackPost(
+      me.request("/api/feedback", {
+        method: "POST",
+        body: JSON.stringify({
+          rating: 5,
+          message: "The week 12 list was exactly what I needed.",
+          stageLabel: "Pregnancy week 12",
+        }),
+      }),
+    );
+    expect(saved.status).toBe(201);
+    const body = await saved.json();
+    expect(body.id).toBeTruthy();
+    expect(body.createdAt).toBeTruthy();
+
+    const minimal = await feedbackPost(
+      me.request("/api/feedback", {
+        method: "POST",
+        body: JSON.stringify({ message: "Just a note" }),
+      }),
+    );
+    expect(minimal.status).toBe(201);
   });
 });

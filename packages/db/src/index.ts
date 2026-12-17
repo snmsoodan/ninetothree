@@ -26,3 +26,4 @@ export {
   type DeletionStatus,
 } from "./account";
 export * from "./devices";
+export * from "./feedback";

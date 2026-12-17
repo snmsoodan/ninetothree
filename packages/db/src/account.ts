@@ -35,6 +35,7 @@ export interface AccountExport {
   sharedItems: Record<string, unknown>[];
   jobs: Record<string, unknown>[];
   invites: Record<string, unknown>[];
+  feedback: Record<string, unknown>[];
   deletion: DeletionStatus | null;
 }
 
@@ -112,6 +113,9 @@ export async function exportAccount(
         order by created_at`,
       [scope.householdId],
     );
+    const feedback = await many("select * from feedback where user_id = $1 order by created_at", [
+      scope.userId,
+    ]);
     const deletion = await one(
       `select requested_at, purge_after
          from deletion_requests
@@ -136,6 +140,7 @@ export async function exportAccount(
       sharedItems,
       jobs,
       invites,
+      feedback,
       deletion: deletion
         ? {
             requestedAt: (deletion.requested_at as Date).toISOString(),
@@ -375,6 +380,17 @@ export function accountCsv(account: AccountExport): string {
       "",
       day(shared.created_at),
       "",
+    ]);
+  }
+  for (const entry of account.feedback) {
+    rows.push([
+      "Feedback",
+      text(entry.id),
+      text(entry.stage_label),
+      text(entry.stage_label),
+      text(entry.rating),
+      day(entry.created_at),
+      text(entry.message),
     ]);
   }
 

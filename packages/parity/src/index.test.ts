@@ -58,7 +58,7 @@ describe("the screens manifest", () => {
     expect(routes).toContain("/");
     expect(routes).toContain("/week/[id]");
     expect(routes).toContain("/print/checklist/[id]");
-    expect(routes).toHaveLength(30);
+    expect(routes).toHaveLength(31);
   });
 });
 

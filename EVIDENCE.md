@@ -3913,3 +3913,19 @@ things a test environment cannot stand in for: real devices and screen
 readers, real Safari, a sign-in round-trip with live Google and Apple
 credentials, browser states for API handlers, and the moderated usability
 work. The launch remains the #51 beta with real parents.
+
+---
+
+## 97. A beta feedback form without analytics (issue #195)
+
+**What was built.** The code-able half of the #51 beta now exists: a signed-in parent can tell the team what worked, and the owner can read it.
+
+- **Form and route.** `/feedback` is a server page rendering `FeedbackForm`. A signed-out visitor gets a sign-in link and a mailto fallback instead of a form that would fail. A signed-in parent writes a required note (1–4,000 characters), may add a 1–5 score, and may name the part of the guide they mean; if they leave that blank, the form attaches the stage label from their local state. Settings links to the page.
+- **Storage and rules.** Migration `0011_feedback` adds `feedback` with `user_id` cascading from `users`, a nullable rating check (1–5), a message length check (1–4,000), an optional stage label (up to 80 characters) and `feedback_user_time_idx`. RLS is enabled and forced with `feedback_self`, self-only on both read and write. `addFeedback`, `listFeedback`, the account export and its CSV section all go through the same scope; a partner cannot read a note.
+- **API.** `POST /api/feedback` requires a session (401), validates the JSON with the shared Zod contract (400 on malformed input), stores the row and returns 201 with the new id and timestamp. There is no `GET`: reading across accounts is the owner's CLI job, not a browser endpoint.
+- **Operator CLI.** `pnpm db:feedback [--json] [--limit N]` lists notes newest first with the parent's email. It uses `DATABASE_URL` and, like `db:purge`, runs unscoped as the connection owner.
+- **Policy and coverage.** `/privacy` now says that a feedback note, its score and any named stage are kept with the account, are included in export, and are deleted with the account. No analytics, tracking or third-party script was added. The parity manifest marks `/feedback` web-only with a reason, and `docs/UX_COVERAGE.md` adds rows for the page and the API route.
+
+**Suites and gates.** On this machine: db 11 files, 234 tests, 100% coverage; contracts 8 files, 56 tests, 100%; parity 26 tests; web 87 files, 1,113 tests, 99.27% statements, 96.74% branches, 99.73% functions, 99.27% lines (above the 99/99/95/99 floors). `pnpm typecheck`, `pnpm lint`, `pnpm format:check` and `pnpm ux:coverage:check` (50 web routes, 21 mobile screens, 568 state cells, 63 legend entries) pass. The route and form tests cover signed-out, loading, full and minimal payloads, automatic stage attachment, validation failures, 401/500 alerts and the reset after sending.
+
+**What it does not prove.** The CLI has not been run against the live Neon database — only `DATABASE_URL`-less behavior is local, and its query follows the existing unlogged `db:purge` pattern. The new a11y checks for `/feedback` are in the Playwright suite and were not run locally; CI runs them. The beta itself is still human work: recruiting 20 parents, the two-week run, the weekly check-in and the ten interviews remain in #51. The weekly sender and scheduler were deliberately not added: the server cannot see a parent's locally stored stage, and there is no production mail transport configured.
