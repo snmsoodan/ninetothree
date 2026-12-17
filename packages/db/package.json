@@ -28,6 +28,7 @@
     "db:status": "tsx --env-file-if-exists=../../.env.local src/cli/migrate.ts status",
     "db:seed": "tsx --env-file-if-exists=../../.env.local src/cli/seed.ts",
     "db:purge": "tsx --env-file-if-exists=../../.env.local src/cli/purge.ts",
+    "db:feedback": "tsx --env-file-if-exists=../../.env.local src/cli/feedback.ts",
     "migrations:generate": "node scripts/generate-migrations.mjs",
     "migrations:check": "node scripts/generate-migrations.mjs && git diff --exit-code src/migrations.generated.ts"
   },

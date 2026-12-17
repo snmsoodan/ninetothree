@@ -40,30 +40,31 @@ guarantees is that no table of ours survives it.
 
 ## The tables
 
-Twenty, in dependency order.
+Twenty-five, in dependency order.
 
-| Table                 | Holds                                                                                            |
-| --------------------- | ------------------------------------------------------------------------------------------------ |
-| `users`               | One row per person. Email is `citext`, so `A@B.com` and `a@b.COM` are the same account.          |
-| `households`          | The unit a subscription and a set of appointments belong to.                                     |
-| `household_members`   | Who is in a household, and as what.                                                              |
-| `pregnancies`         | A due date, and whether it is still active.                                                      |
-| `children`            | A birth date, and whether the age should be corrected for prematurity.                           |
-| `stage_packs`         | The published content. `payload` is the whole validated pack as JSON.                            |
-| `content_sources`     | Where each pack's claims come from, one row per source.                                          |
-| `link_catalogue`      | The 251 places we send people, with the domains they serve and when they were last checked.      |
-| `stage_progress`      | Whether a parent has finished a week, and whether they said so or the steps did.                 |
-| `item_state`          | Everything a parent did to one action: done, skipped, snoozed, pinned, noted, chosen.            |
-| `appointments`        | What a parent typed. The generated schedule is derived from the due date and never stored.       |
-| `reminders`           | A time to send something, and whether it has been sent.                                          |
-| `device_tokens`       | One push address per install, scoped to the household, moved on sign-in and deleted on sign-out. |
-| `subscriptions`       | The Stripe ids and the plan.                                                                     |
-| `feature_flags`       | A key, a boolean, and an optional payload.                                                       |
-| `content_events`      | Append-only. What was shown, what was opened, what was skipped.                                  |
-| `accounts`            | One row per OAuth identity. Google and Apple land here.                                          |
-| `sessions`            | One row per signed-in browser. Deleting the row signs that browser out.                          |
-| `verification_tokens` | A magic link that has been sent and not yet used. Holds a hash, never the token.                 |
-| `auth_attempts`       | When each address last asked for a link. The rate limiter reads it.                              |
+| Table                 | Holds                                                                                                   |
+| --------------------- | ------------------------------------------------------------------------------------------------------- |
+| `users`               | One row per person. Email is `citext`, so `A@B.com` and `a@b.COM` are the same account.                 |
+| `households`          | The unit a subscription and a set of appointments belong to.                                            |
+| `household_members`   | Who is in a household, and as what.                                                                     |
+| `pregnancies`         | A due date, and whether it is still active.                                                             |
+| `children`            | A birth date, and whether the age should be corrected for prematurity.                                  |
+| `stage_packs`         | The published content. `payload` is the whole validated pack as JSON.                                   |
+| `content_sources`     | Where each pack's claims come from, one row per source.                                                 |
+| `link_catalogue`      | The 251 places we send people, with the domains they serve and when they were last checked.             |
+| `stage_progress`      | Whether a parent has finished a week, and whether they said so or the steps did.                        |
+| `item_state`          | Everything a parent did to one action: done, skipped, snoozed, pinned, noted, chosen.                   |
+| `appointments`        | What a parent typed. The generated schedule is derived from the due date and never stored.              |
+| `reminders`           | A time to send something, and whether it has been sent.                                                 |
+| `device_tokens`       | One push address per install, scoped to the household, moved on sign-in and deleted on sign-out.        |
+| `feedback`            | Beta notes a signed-in parent sends: an optional 1–5 rating, a message, and the stage label. Self-only. |
+| `subscriptions`       | The Stripe ids and the plan.                                                                            |
+| `feature_flags`       | A key, a boolean, and an optional payload.                                                              |
+| `content_events`      | Append-only. What was shown, what was opened, what was skipped.                                         |
+| `accounts`            | One row per OAuth identity. Google and Apple land here.                                                 |
+| `sessions`            | One row per signed-in browser. Deleting the row signs that browser out.                                 |
+| `verification_tokens` | A magic link that has been sent and not yet used. Holds a hash, never the token.                        |
+| `auth_attempts`       | When each address last asked for a link. The rate limiter reads it.                                     |
 
 ## The indexes
 
@@ -635,6 +636,15 @@ Cancelling and resubscribing updates the row rather than adding a second one. St
 `applyStripeEvent` takes no `Scope`. A webhook arrives with no session, so there is no scope to give it; it runs as the owner, like `purgeDeleted` and `accept_household_invite`. It is the only writer to this table that does not go through `upsertSubscription`.
 
 The route reads `await request.text()` and never `request.json()`, because the signature is HMAC-SHA256 over `${timestamp}.${rawBody}` and re-serialising a parsed object does not reproduce the bytes Stripe signed. A bad signature is a **400**, not a 401: Stripe retries a 5xx and gives up on a 4xx, and a forged delivery should not be retried.
+
+## Beta feedback
+
+`feedback` holds what a parent types into `/feedback` during the beta. It exists so the beta does not need analytics or a third-party inbox: a signed-in parent writes a note, and the owner reads it with `pnpm db:feedback`.
+
+- `user_id` references `users` with `on delete cascade`, so a note goes when the account is purged.
+- `rating` is nullable and, when present, between 1 and 5. `message` is required and between 1 and 4,000 characters. `stage_label` is optional and at most 80 characters, so a long message cannot smuggle a whole page of state into a label.
+- The policy `feedback_self` uses `app_user_id()` on both `using` and `with check`, exactly like `item_state`: a parent can add their own note and read only their own notes. A partner cannot read them.
+- `accountExport` includes the parent's notes as `feedback`, and the CSV download lists them under `Feedback`. The beta owner's `db:feedback` runs unscoped as the connection owner, the same exception as `purgeDeleted`; the app role itself cannot read across users.
 
 ## What is deliberately not here
 

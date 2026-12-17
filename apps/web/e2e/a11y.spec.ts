@@ -288,7 +288,7 @@ test("the safety page has no violations", async ({ page }) => {
   expect(await audit(page)).toEqual([]);
 });
 
-for (const path of ["/privacy", "/terms", "/editorial", "/corrections"]) {
+for (const path of ["/privacy", "/terms", "/editorial", "/corrections", "/feedback"]) {
   test(`${path} has no violations`, async ({ page }) => {
     await page.goto(path);
     expect(await audit(page)).toEqual([]);
@@ -362,6 +362,7 @@ test("every route has exactly one skip-link target", async ({ page }) => {
     "/safety",
     "/settings",
     "/email",
+    "/feedback",
     "/print/week/pregnancy-w28",
     "/print/checklist/hospital-bag",
   ]) {

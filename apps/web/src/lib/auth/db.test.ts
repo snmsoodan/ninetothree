@@ -25,6 +25,7 @@ describe("getDb", () => {
       "0008_deletion",
       "0009_billing",
       "0010_device_tokens",
+      "0011_feedback",
     ]);
   });
 

@@ -69,6 +69,11 @@ export default function PrivacyPage() {
           in your browser and never sent anywhere.
         </li>
         <li>
+          <strong>Feedback you send us.</strong> If you use the feedback form, the note, any score
+          you chose and the part of the guide you named are kept with your account so the beta team
+          can read them. They are deleted with your account and are in your data export.
+        </li>
+        <li>
           <strong>Sign-in attempts.</strong> A timestamped count, so that a script cannot sit there
           guessing addresses. It is not linked to what you read.
         </li>

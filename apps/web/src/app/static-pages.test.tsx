@@ -140,6 +140,7 @@ import CorrectionsPage from "./corrections/page";
 import EditorialPage from "./editorial/page";
 import LicensePage from "./license/page";
 import PrivacyPage from "./privacy/page";
+import FeedbackPage from "./feedback/page";
 import TermsPage from "./terms/page";
 
 const pack = PACKS[0]!;
@@ -239,6 +240,7 @@ describe("simple pages", () => {
       EditorialPage,
       LicensePage,
       PrivacyPage,
+      FeedbackPage,
       TermsPage,
     ]) {
       const { container, unmount } = render(<Page />);

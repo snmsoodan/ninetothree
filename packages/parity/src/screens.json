@@ -202,5 +202,12 @@
     "parity": "web-only",
     "reason": "A legal page, kept in one place so the two clients cannot disagree about it.",
     "blocks": []
+  },
+  {
+    "route": "/feedback",
+    "phone": null,
+    "parity": "web-only",
+    "reason": "Beta feedback is collected on the web during the beta; the app has no feedback screen yet.",
+    "blocks": []
   }
 ]

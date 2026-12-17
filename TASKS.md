@@ -536,6 +536,12 @@ onboarding flow at 100% coverage, country helpers are shared through
 inside one half at five widths, and the unreachable external search arm is
 gone (`EVIDENCE.md` §96).
 
+Issue #195 added the code-able part of #51: `/feedback` with a signed-in form,
+`POST /api/feedback`, the self-only `feedback` table in account export and CSV,
+`pnpm db:feedback` for the owner, and a privacy disclosure. The beta cohort,
+two-week run, weekly check-in and ten interviews remain human work in #51;
+the weekly sender and scheduler stay deferred (`EVIDENCE.md` §97).
+
 158–160 make the three clients agree; 161–162 extend the phone alone. 161–162
 are marked "not parity" on purpose: the web has no push channel and no store, so
 they extend the phone without adding a web obligation. Nothing here changes the free-product decision: the apps are the same product with

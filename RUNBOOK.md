@@ -646,3 +646,23 @@ functions and 99.95% lines for the phone.
   for API handlers are `n/a`, as are the states a screen cannot reach. Real
   devices, screen readers, real Safari, a live sign-in round-trip and
   moderated sessions remain outside the matrix.
+
+---
+
+## 19. Reading beta feedback
+
+The beta feedback form is at `/feedback`; notes are stored in `feedback` and
+appear in each parent's data export and CSV. With `DATABASE_URL` set:
+
+```bash
+pnpm db:feedback                 # newest 100, readable
+pnpm db:feedback --limit 20      # newest 20
+pnpm db:feedback --json          # one JSON array for a script
+```
+
+The connection role must be allowed to read across users (the owner role, as
+with `db:purge`). The app's `app_user` role is self-only by RLS and will return
+nothing useful. Do not add analytics to replace this; the privacy page promises
+none. Account deletion cascades the notes, so the purge job does not need a
+separate cleanup step for feedback. The weekly check-in email is not sent by
+this command and has no scheduler yet.
