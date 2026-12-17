@@ -1,3 +1,4 @@
+import { isIsoDate } from "@ninetothree/rules";
 import type { AppState, Choice, Notice } from "./model";
 
 /**
@@ -47,10 +48,10 @@ export type StageInputValue =
 
 /** The date the product should treat as "today" for this parent. */
 export function stageInput(state: AppState): StageInputValue | null {
-  if (state.status === "pregnant" && state.dueDate) {
+  if (state.status === "pregnant" && state.dueDate && isIsoDate(state.dueDate)) {
     return { status: "pregnant", dueDate: state.dueDate };
   }
-  if (state.status === "parent" && state.birthDate) {
+  if (state.status === "parent" && state.birthDate && isIsoDate(state.birthDate)) {
     return { status: "parent", birthDate: state.birthDate };
   }
   return null;

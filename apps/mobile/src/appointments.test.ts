@@ -68,6 +68,8 @@ describe("drafts", () => {
     expect(canSave(EMPTY_DRAFT)).toBe(false);
     expect(canSave({ ...EMPTY_DRAFT, label: "Scan" })).toBe(false);
     expect(canSave({ ...EMPTY_DRAFT, label: "Scan", date: "2026-11-01" })).toBe(true);
+    expect(canSave({ ...EMPTY_DRAFT, label: "Scan", date: "2026-11" })).toBe(false);
+    expect(canSave({ ...EMPTY_DRAFT, label: "Scan", date: "2026-02-31" })).toBe(false);
   });
 
   it("trims the payload and drops empty extras", () => {

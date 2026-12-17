@@ -554,6 +554,28 @@ describe("OnboardingFlow", () => {
     expect(screen.getByText("Step 5 of 7")).toBeInTheDocument();
   });
 
+  it("resumes a draft with an unfinished date without crashing", async () => {
+    window.localStorage.setItem(DRAFT_KEY, draft({ step: "date", date: "2", country: "" }));
+    render(<OnboardingFlow />);
+    expect(
+      await screen.findByRole("heading", { name: "When is your due date?" }),
+    ).toBeInTheDocument();
+    expect(screen.getByRole("alert").textContent).toContain(
+      "Use a full date in YYYY-MM-DD format.",
+    );
+    expect(screen.getByRole("button", { name: "Continue" })).toBeDisabled();
+  });
+
+  it("does not finish a draft whose saved date is not real", async () => {
+    window.localStorage.setItem(DRAFT_KEY, draft({ step: "ready", date: "2026-02-31" }));
+    render(<OnboardingFlow />);
+    expect(
+      await screen.findByRole("heading", { name: "That is everything we need." }),
+    ).toBeInTheDocument();
+    expect(screen.getByText("Not set")).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: "Show me" })).toBeDisabled();
+  });
+
   it("keeps the answers from the draft", async () => {
     window.localStorage.setItem(DRAFT_KEY, draft({ feeding: "formula" }));
     render(<OnboardingFlow />);

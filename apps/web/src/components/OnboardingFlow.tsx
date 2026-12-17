@@ -7,6 +7,7 @@ import {
   computeStage,
   feedingBand,
   feedingQuestion,
+  isIsoDate,
   FEEDING_CHOICES,
   type Country,
   type Profile,
@@ -63,6 +64,7 @@ function addDays(iso: string, days: number): string {
  * empty string during the first render.
  */
 function StartingAt({ status, date }: { status: "pregnant" | "parent"; date: string }) {
+  if (!isIsoDate(date)) return <>Not set</>;
   const stage = computeStage(
     status === "pregnant"
       ? { status: "pregnant", dueDate: date }
@@ -138,13 +140,14 @@ export function OnboardingFlow() {
 
   const { label: dateLabel, hint: dateHint } = dateQuestion(persona, status);
   const statusAnswers = statusOptions(persona);
+  const dateValid = isIsoDate(date);
 
   // The date step allows a future due date and a birth date up to today, so
-  // an empty date is the only case with no stage to speak of. That reads as
-  // pregnancy, which is what the question would ask if they were answering
+  // an incomplete date is the only case with no stage to speak of. That reads
+  // as pregnancy, which is what the question would ask if they were answering
   // it two screens ago.
   const band = feedingBand(
-    date === ""
+    !dateValid
       ? null
       : status === "pregnant"
         ? { status: "pregnant", dueDate: date }
@@ -290,8 +293,14 @@ export function OnboardingFlow() {
               value={date}
               max={status === "parent" ? todayIso() : addDays(todayIso(), 300)}
               onChange={(event) => setDate(event.target.value)}
+              aria-describedby={date !== "" && !dateValid ? "date-error" : undefined}
               className="w-full rounded-md border border-line-strong bg-paper-raised px-4 py-3 text-base text-ink focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-clay"
             />
+            {date !== "" && !dateValid ? (
+              <p id="date-error" role="alert" className="mt-2 text-sm text-clay-strong">
+                Use a full date in YYYY-MM-DD format.
+              </p>
+            ) : null}
             {status === "pregnant" ? (
               <button
                 type="button"
@@ -306,7 +315,7 @@ export function OnboardingFlow() {
             <Button variant="quiet" onClick={() => setStep("status")}>
               Back
             </Button>
-            <Button disabled={!date} onClick={() => setStep("country")}>
+            <Button disabled={!dateValid} onClick={() => setStep("country")}>
               Continue
             </Button>
           </div>
@@ -446,7 +455,7 @@ export function OnboardingFlow() {
             >
               Back
             </Button>
-            <Button size="lg" onClick={finish}>
+            <Button size="lg" disabled={!dateValid} onClick={finish}>
               Show me
             </Button>
           </div>

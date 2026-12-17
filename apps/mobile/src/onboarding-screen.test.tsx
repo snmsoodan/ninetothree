@@ -133,6 +133,25 @@ describe("Onboarding", () => {
     expect(screen.getByRole("heading", { name: "Where are you right now?" })).toBeTruthy();
   });
 
+  it("survives a date as it is typed and waits for a real one", () => {
+    draw();
+    startAs();
+    typeDate("2");
+    expect(screen.getByTestId("onboarding-date")).toHaveValue("2");
+    expect(screen.getByTestId("onboarding-date-error")).toBeTruthy();
+    expect(screen.getByText("Use a full date in YYYY-MM-DD format.")).toBeTruthy();
+    expect(screen.getByTestId("onboarding-continue")).toBeDisabled();
+
+    typeDate("2026-02-31");
+    expect(screen.getByTestId("onboarding-continue")).toBeDisabled();
+
+    typeDate("2026-12-01");
+    expect(screen.queryByTestId("onboarding-date-error")).toBeNull();
+    expect(screen.getByTestId("onboarding-continue")).not.toBeDisabled();
+    click("Continue");
+    expect(screen.getByRole("heading", { name: "Where are you?" })).toBeTruthy();
+  });
+
   it("asks a birth date when the baby is here and offers no 28-week shortcut", () => {
     draw();
     startAs(/^I am the parent/, /^My baby is here/);
@@ -393,6 +412,13 @@ describe("Onboarding", () => {
     expect(screen.getByRole("radio", { name: "Formula" }).getAttribute("aria-checked")).toBe(
       "true",
     );
+  });
+
+  it("does not crash on a saved draft whose date never finished", async () => {
+    const app = await seedDraft({ step: "ready", date: "2" });
+    draw({ app });
+    expect(screen.getByTestId("onboarding-starting-at").textContent).toBe("Not set");
+    expect(screen.getByTestId("onboarding-show-me")).toBeDisabled();
   });
 
   it("ignores a draft older than a week", async () => {

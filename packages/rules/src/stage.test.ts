@@ -5,6 +5,7 @@ import {
   computeStage,
   daysUntilDue,
   gestationalDays,
+  isIsoDate,
   stageLabel,
 } from "./stage";
 
@@ -37,6 +38,31 @@ describe("gestationalDays", () => {
 
   it("rejects a date it cannot parse", () => {
     expect(() => gestationalDays("not-a-date", TODAY)).toThrow(/Invalid date/);
+  });
+
+  it("rejects a date that looks right but is not on the calendar", () => {
+    expect(() => gestationalDays("2026-02-31", TODAY)).toThrow(/Invalid date/);
+  });
+});
+
+describe("isIsoDate", () => {
+  it("accepts real calendar dates", () => {
+    expect(isIsoDate("2026-10-20")).toBe(true);
+    expect(isIsoDate("2024-02-29")).toBe(true);
+  });
+
+  it("rejects partial input as it is typed", () => {
+    expect(isIsoDate("")).toBe(false);
+    expect(isIsoDate("2")).toBe(false);
+    expect(isIsoDate("2026-1-1")).toBe(false);
+    expect(isIsoDate(" 2026-10-20")).toBe(false);
+  });
+
+  it("rejects dates that roll over", () => {
+    expect(isIsoDate("2026-13-01")).toBe(false);
+    expect(isIsoDate("2026-02-29")).toBe(false);
+    expect(isIsoDate("2026-02-31")).toBe(false);
+    expect(isIsoDate("2026-04-31")).toBe(false);
   });
 });
 

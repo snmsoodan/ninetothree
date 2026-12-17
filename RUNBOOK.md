@@ -666,3 +666,23 @@ nothing useful. Do not add analytics to replace this; the privacy page promises
 none. Account deletion cascades the notes, so the purge job does not need a
 separate cleanup step for feedback. The weekly check-in email is not sent by
 this command and has no scheduler yet.
+
+---
+
+## 20. Date fields and partial input
+
+Dates are stored as `YYYY-MM-DD`. Never pass a text field's draft value into
+`computeStage`, `feedingBand`, `ageInMonths` or any other stage calculation:
+while a parent types, the field holds strings like `"2"` or `"2026-02-31"`.
+Use `isIsoDate` from `@ninetothree/rules` at every UI boundary and keep the
+last valid value in the store, as mobile settings and web onboarding do.
+`StartingAt` and `stageInput` also return empty for a draft whose saved date
+never finished.
+
+To check the onboarding fix on an iOS simulator, run Maestro against a booted
+simulator with the app installed and Metro running. Start a flow with
+`launchApp: { clearState: true }`, choose a persona and status, then on the
+`onboarding-date` field type `"2"` and assert that `onboarding-date-error`
+appears. Type the rest of a real date, assert the error is gone, and continue
+through onboarding to Today. Run the same entry on a physical iPhone before
+closing a release-blocking date bug.

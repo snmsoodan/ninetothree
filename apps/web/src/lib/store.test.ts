@@ -659,6 +659,11 @@ describe("stageInput", () => {
     expect(stageInput(EMPTY_STATE)).toBeNull();
   });
 
+  it("returns null when the date is incomplete or not real", () => {
+    expect(stageInput({ ...EMPTY_STATE, status: "pregnant", dueDate: "2" })).toBeNull();
+    expect(stageInput({ ...EMPTY_STATE, status: "parent", birthDate: "2026-02-31" })).toBeNull();
+  });
+
   it("returns null when the status and the date disagree", () => {
     expect(stageInput({ ...EMPTY_STATE, status: "parent", dueDate: "2026-12-01" })).toBeNull();
     expect(stageInput({ ...EMPTY_STATE, status: "pregnant", birthDate: "2026-01-01" })).toBeNull();

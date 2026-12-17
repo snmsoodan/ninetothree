@@ -9,6 +9,17 @@ changelog written after the fact from memory is a changelog nobody can trust.
 
 ## Unreleased
 
+### Onboarding date crash (#197)
+
+- Fixed the Release iOS crash when the birth or due date was typed one key at
+  a time. `isIsoDate` in `packages/rules` now requires a real calendar date,
+  and onboarding, settings and appointments compute stage and feeding data
+  only from valid dates. An inline message explains the `YYYY-MM-DD` format
+  and blocks Continue until the date is real.
+- Added regression tests across rules, domain, mobile and web, including
+  partial input, impossible dates and unfinished saved drafts.
+- `EVIDENCE.md` §98.
+
 ### Beta feedback form (#195)
 
 - Added `/feedback`, a signed-in form for beta notes with an optional 1–5

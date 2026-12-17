@@ -49,6 +49,22 @@ describe("Settings", () => {
     expect(spies.onDate).toHaveBeenCalledWith("2026-07-01");
   });
 
+  it("keeps a half-typed date on the screen without saving it", () => {
+    const spies = draw();
+    const field = screen.getByLabelText("Due date");
+    fireEvent.change(field, { target: { value: "2" } });
+    expect(field).toHaveValue("2");
+    expect(spies.onDate).not.toHaveBeenCalled();
+    expect(screen.getByText("Use a full date in YYYY-MM-DD format.")).toBeTruthy();
+
+    fireEvent.change(field, { target: { value: "2026-02-31" } });
+    expect(spies.onDate).not.toHaveBeenCalled();
+
+    fireEvent.change(field, { target: { value: "2026-07-01" } });
+    expect(spies.onDate).toHaveBeenCalledWith("2026-07-01");
+    expect(screen.queryByText("Use a full date in YYYY-MM-DD format.")).toBeNull();
+  });
+
   it("offers every reader and sends the chosen one", () => {
     const spies = draw();
     fireEvent.click(screen.getByRole("radio", { name: "I am the other parent" }));
