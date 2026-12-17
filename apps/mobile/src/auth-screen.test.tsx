@@ -47,6 +47,17 @@ describe("the sign-in card", () => {
     expect(screen.getByText(/That did not go through/)).toBeTruthy();
   });
 
+  it.each([
+    ["google-unavailable", /Google sign-in isn.t available in this build/],
+    ["apple-unavailable", /Sign in with Apple isn.t available in this build/],
+    ["unconfigured", /sign-in server isn.t set up yet/],
+    ["unreachable", /Couldn.t reach the sign-in server/],
+  ] as const)("explains %s instead of reporting a cancellation", (phase, text) => {
+    draw({ phase });
+    expect(screen.getByText(text)).toBeTruthy();
+    expect(screen.queryByText("Closed without signing in.")).toBeNull();
+  });
+
   it("disables both providers while one is working", () => {
     draw({ phase: "working" });
     expect(screen.getByTestId("sign-in-google").getAttribute("aria-disabled")).toBe("true");

@@ -41,8 +41,8 @@ Layers: **unit** = jsdom/RNTL Vitest; **playwright** = real browser in Chromium,
 - `M-WEEK-SCREEN-unit` — [week-screen.test.tsx](apps/mobile/src/week-screen.test.tsx) — week screen rendering, empty and shared states.
 - `M-READ-unit` — [app-read.test.tsx](apps/mobile/src/app-read.test.tsx) — read index and article route, missing slug, links and crisis numbers.
 - `M-READ-SCREEN-unit` — [read-screen.test.tsx](apps/mobile/src/read-screen.test.tsx) — article rendering, markdown lists and related links.
-- `M-SIGNIN-unit` — [app-signin.test.tsx](apps/mobile/src/app-signin.test.tsx) — Google/Apple sign-in, cancelled, refused, restored and sign-out.
-- `M-AUTH-SCREEN-unit` — [auth-screen.test.tsx](apps/mobile/src/auth-screen.test.tsx) — sign-in screen rendering and busy/error states.
+- `M-SIGNIN-unit` — [app-signin.test.tsx](apps/mobile/src/app-signin.test.tsx) — Google/Apple sign-in, cancelled, provider unavailable, unconfigured, unreachable, refused, restored and sign-out.
+- `M-AUTH-SCREEN-unit` — [auth-screen.test.tsx](apps/mobile/src/auth-screen.test.tsx) — sign-in screen rendering, busy and error states, and honest unavailable/unconfigured/unreachable copy.
 - `M-TRIAGE-unit` — [app-triage.test.tsx](apps/mobile/src/app-triage.test.tsx) — triage walk, crumbs, dialler and reset.
 - `M-TRIAGE-SCREEN-unit` — [triage-screen.test.tsx](apps/mobile/src/triage-screen.test.tsx) — triage screen and help button rendering.
 - `M-UPDATES-unit` — [app-updates.test.tsx](apps/mobile/src/app-updates.test.tsx) — updates route: curated loading, fetched feed, error fallback, abort.

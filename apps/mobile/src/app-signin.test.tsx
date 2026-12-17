@@ -44,7 +44,11 @@ const SESSION = {
 };
 
 function exchangeResponse(ok = true) {
-  return { ok, status: ok ? 200 : 401, json: async () => SESSION };
+  return {
+    ok,
+    status: ok ? 200 : 401,
+    json: async () => (ok ? SESSION : { error: "invalid-token" }),
+  };
 }
 
 function draw() {
@@ -75,7 +79,7 @@ beforeEach(() => {
 
 describe("the signin route", () => {
   it("signs in with Google, keeps the session, and signs out", async () => {
-    auth.google.mockResolvedValue("id-token");
+    auth.google.mockResolvedValue({ state: "token", token: "id-token" });
     const fetch = vi.spyOn(globalThis, "fetch").mockResolvedValue(exchangeResponse() as never);
     const view = draw();
 
@@ -102,7 +106,7 @@ describe("the signin route", () => {
   });
 
   it("shows the quiet cancelled line when the provider closes", async () => {
-    auth.google.mockResolvedValue(null);
+    auth.google.mockResolvedValue({ state: "cancelled" });
     const fetch = vi.spyOn(globalThis, "fetch");
     const view = draw();
     fireEvent.click(screen.getByTestId("sign-in-google"));
@@ -111,8 +115,28 @@ describe("the signin route", () => {
     view.unmount();
   });
 
+  it("says Google is unavailable in a build without its client IDs", async () => {
+    auth.google.mockResolvedValue({ state: "unavailable" });
+    const fetch = vi.spyOn(globalThis, "fetch");
+    const view = draw();
+    fireEvent.click(screen.getByTestId("sign-in-google"));
+    await screen.findByText(/Google sign-in isn.t available in this build/);
+    expect(fetch).not.toHaveBeenCalled();
+    view.unmount();
+  });
+
+  it("says Apple is unavailable when its prompt cannot run", async () => {
+    auth.apple.mockResolvedValue({ state: "unavailable" });
+    const fetch = vi.spyOn(globalThis, "fetch");
+    const view = draw();
+    fireEvent.click(screen.getByTestId("sign-in-apple"));
+    await screen.findByText(/Sign in with Apple isn.t available in this build/);
+    expect(fetch).not.toHaveBeenCalled();
+    view.unmount();
+  });
+
   it("shows the refusal line when the exchange is refused", async () => {
-    auth.google.mockResolvedValue("id-token");
+    auth.google.mockResolvedValue({ state: "token", token: "id-token" });
     vi.spyOn(globalThis, "fetch").mockResolvedValue(exchangeResponse(false) as never);
     const view = draw();
     fireEvent.click(screen.getByTestId("sign-in-google"));
@@ -120,8 +144,30 @@ describe("the signin route", () => {
     view.unmount();
   });
 
+  it("says the server is not configured when the exchange answers 503", async () => {
+    auth.google.mockResolvedValue({ state: "token", token: "id-token" });
+    vi.spyOn(globalThis, "fetch").mockResolvedValue({
+      ok: false,
+      status: 503,
+      json: async () => ({ error: "not-configured" }),
+    } as never);
+    const view = draw();
+    fireEvent.click(screen.getByTestId("sign-in-google"));
+    await screen.findByText(/sign-in server isn.t set up yet/);
+    view.unmount();
+  });
+
+  it("says the server is unreachable when the exchange request fails", async () => {
+    auth.google.mockResolvedValue({ state: "token", token: "id-token" });
+    vi.spyOn(globalThis, "fetch").mockRejectedValue(new Error("offline"));
+    const view = draw();
+    fireEvent.click(screen.getByTestId("sign-in-google"));
+    await screen.findByText(/Couldn.t reach the sign-in server/);
+    view.unmount();
+  });
+
   it("signs in with Apple when it is available", async () => {
-    auth.apple.mockResolvedValue("apple-token");
+    auth.apple.mockResolvedValue({ state: "token", token: "apple-token" });
     const fetch = vi.spyOn(globalThis, "fetch").mockResolvedValue(exchangeResponse() as never);
     const view = draw();
     fireEvent.click(screen.getByTestId("sign-in-apple"));

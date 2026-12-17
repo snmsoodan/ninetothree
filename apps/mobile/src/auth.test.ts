@@ -31,8 +31,8 @@ function memory(
   };
 }
 
-function response(body: unknown, ok = true): Response {
-  return { ok, json: async () => body } as Response;
+function response(body: unknown, ok = true, status = ok ? 200 : 401): Response {
+  return { ok, status, json: async () => body } as Response;
 }
 
 const NOW = new Date("2026-01-01T00:00:00.000Z");
@@ -45,7 +45,10 @@ describe("sign-in on the phone", () => {
       store,
       fetch: fetch as unknown as typeof globalThis.fetch,
       baseUrl: "https://ninetothree.com",
-      providers: { google: async () => "id-token", apple: async () => null },
+      providers: {
+        google: async () => ({ state: "token", token: "id-token" }),
+        apple: async () => ({ state: "cancelled" }),
+      },
       now: () => NOW,
     });
 
@@ -65,7 +68,10 @@ describe("sign-in on the phone", () => {
       fetch: (async () =>
         response({ error: "invalid-token" }, false)) as unknown as typeof globalThis.fetch,
       baseUrl: "https://ninetothree.com",
-      providers: { google: async () => null, apple: async () => "stale" },
+      providers: {
+        google: async () => ({ state: "cancelled" }),
+        apple: async () => ({ state: "token", token: "stale" }),
+      },
     });
 
     expect(result).toEqual({ state: "refused" });
@@ -79,11 +85,85 @@ describe("sign-in on the phone", () => {
       store,
       fetch: fetch as unknown as typeof globalThis.fetch,
       baseUrl: "https://ninetothree.com",
-      providers: { google: async () => null, apple: async () => null },
+      providers: {
+        google: async () => ({ state: "cancelled" }),
+        apple: async () => ({ state: "cancelled" }),
+      },
     });
 
     expect(result).toEqual({ state: "cancelled" });
     expect(fetch).not.toHaveBeenCalled();
+  });
+
+  it("says which provider is unavailable rather than calling it a cancellation", async () => {
+    const store = memory();
+    const fetch = vi.fn();
+    const base = {
+      store,
+      fetch: fetch as unknown as typeof globalThis.fetch,
+      baseUrl: "https://ninetothree.com",
+    };
+
+    await expect(
+      signIn("google", {
+        ...base,
+        providers: {
+          google: async () => ({ state: "unavailable" }),
+          apple: async () => ({ state: "cancelled" }),
+        },
+      }),
+    ).resolves.toEqual({ state: "unavailable", provider: "google" });
+    await expect(
+      signIn("apple", {
+        ...base,
+        providers: {
+          google: async () => ({ state: "cancelled" }),
+          apple: async () => {
+            throw new Error("not available");
+          },
+        },
+      }),
+    ).resolves.toEqual({ state: "unavailable", provider: "apple" });
+    expect(fetch).not.toHaveBeenCalled();
+  });
+
+  it("distinguishes an unconfigured server from a refusal", async () => {
+    const result = await exchange("id-token", "google", {
+      fetch: (async () =>
+        response({ error: "not-configured" }, false, 503)) as unknown as typeof globalThis.fetch,
+      baseUrl: "https://ninetothree.com",
+    });
+    expect(result).toEqual({ state: "unconfigured" });
+
+    const other503 = await exchange("id-token", "google", {
+      fetch: (async () =>
+        response({ error: "busy" }, false, 503)) as unknown as typeof globalThis.fetch,
+      baseUrl: "https://ninetothree.com",
+    });
+    expect(other503).toEqual({ state: "refused" });
+
+    const unreadable503 = await exchange("id-token", "google", {
+      fetch: (async () =>
+        ({
+          ok: false,
+          status: 503,
+          json: async () => {
+            throw new Error("not json");
+          },
+        }) as unknown as Response) as unknown as typeof globalThis.fetch,
+      baseUrl: "https://ninetothree.com",
+    });
+    expect(unreadable503).toEqual({ state: "refused" });
+  });
+
+  it("calls a failed exchange request unreachable", async () => {
+    const result = await exchange("id-token", "google", {
+      fetch: (async () => {
+        throw new Error("offline");
+      }) as unknown as typeof globalThis.fetch,
+      baseUrl: "https://ninetothree.com",
+    });
+    expect(result).toEqual({ state: "unreachable" });
   });
 
   it("refuses a body that is not a session", async () => {
@@ -92,7 +172,21 @@ describe("sign-in on the phone", () => {
         fetch: (async () => response({ token: 1 })) as unknown as typeof globalThis.fetch,
         baseUrl: "https://ninetothree.com",
       }),
-    ).resolves.toBeNull();
+    ).resolves.toEqual({ state: "refused" });
+
+    await expect(
+      exchange("id-token", "google", {
+        fetch: (async () =>
+          ({
+            ok: true,
+            status: 200,
+            json: async () => {
+              throw new Error("not json");
+            },
+          }) as unknown as Response) as unknown as typeof globalThis.fetch,
+        baseUrl: "https://ninetothree.com",
+      }),
+    ).resolves.toEqual({ state: "refused" });
   });
 
   it("restores a session that is still alive", async () => {

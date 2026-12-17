@@ -31,6 +31,10 @@ export default function SigninScreen() {
         setPhase("signed-in");
         return;
       }
+      if (result.state === "unavailable") {
+        setPhase(result.provider === "google" ? "google-unavailable" : "apple-unavailable");
+        return;
+      }
       setPhase(result.state);
     },
     [providers, setSession],
