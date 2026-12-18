@@ -186,6 +186,16 @@ describe("the native raising figure", () => {
     }
   });
 
+  it("stretches every frame to the viewport instead of its intrinsic bitmap size", async () => {
+    await mount();
+    for (let index = 0; index < 4; index++) {
+      const style = getComputedStyle(frame(index));
+      expect(style.position).toBe("absolute");
+      expect(style.width).toBe("100%");
+      expect(style.height).toBe("100%");
+    }
+  });
+
   it("shows nothing on safety, triage, print, or outside the scroll provider", async () => {
     for (const pathname of ["/safety", "/triage", "/print"]) {
       route.pathname = pathname;

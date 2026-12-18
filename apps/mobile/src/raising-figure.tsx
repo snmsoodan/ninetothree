@@ -95,7 +95,9 @@ const fill = { position: "absolute" as const, top: 0, right: 0, bottom: 0, left:
 const styles = StyleSheet.create({
   overlay: { ...fill, zIndex: 20 },
   art: { ...fill, opacity: 0.07 },
-  frame: fill,
+  // Image.ios.js prepends the bitmap's own size (1100×838) to the style, so
+  // insets alone would render it at intrinsic size and crop it on the phone.
+  frame: { ...fill, width: "100%", height: "100%" },
 });
 
 export function RaisingFigure() {
