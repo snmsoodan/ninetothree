@@ -130,6 +130,7 @@ test.describe("assigned jobs", () => {
     await signOut(page);
     await signIn(page, second);
     await page.goto("/today");
+    await page.getByText("More for this week").click();
     await expect(page.getByRole("heading", { name: "One thing for you" })).toBeVisible();
   });
 
