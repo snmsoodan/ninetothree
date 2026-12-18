@@ -22,6 +22,14 @@ export default function SigninScreen() {
   const router = useRouter();
   const [phase, setPhase] = useState<AuthPhase>(session ? "signed-in" : "signed-out");
 
+  const returnToApp = useCallback(() => {
+    if (router.canGoBack()) {
+      router.back();
+      return;
+    }
+    router.replace("/together");
+  }, [router]);
+
   const enter = useCallback(
     async (provider: "google" | "apple") => {
       setPhase("working");
@@ -29,6 +37,7 @@ export default function SigninScreen() {
       if (result.state === "signed-in") {
         setSession(result.session);
         setPhase("signed-in");
+        returnToApp();
         return;
       }
       if (result.state === "unavailable") {
@@ -37,7 +46,7 @@ export default function SigninScreen() {
       }
       setPhase(result.state);
     },
-    [providers, setSession],
+    [providers, returnToApp, setSession],
   );
 
   const leave = useCallback(async () => {
@@ -45,8 +54,8 @@ export default function SigninScreen() {
     await signOut({ store: authPorts(providers, BASE_URL).store, fetch, baseUrl: BASE_URL }, token);
     setSession(null);
     setPhase("signed-out");
-    router.back();
-  }, [providers, router, session, setSession]);
+    returnToApp();
+  }, [providers, returnToApp, session, setSession]);
 
   return (
     <AuthScreen
@@ -56,6 +65,7 @@ export default function SigninScreen() {
       onGoogle={() => void enter("google")}
       onApple={() => void enter("apple")}
       onSignOut={() => void leave()}
+      onDone={returnToApp}
     />
   );
 }
