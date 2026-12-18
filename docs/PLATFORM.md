@@ -360,17 +360,20 @@ list, both listings and six screenshot scenes into
 runs in CI and fails when those files, `app.json`'s `ios.privacyManifest` and
 `ios.infoPlist`, or the `eas.json` profiles disagree with the source. The
 permission list is empty because the app prompts for nothing; that is a fact to
-keep true, not a placeholder. The icon and the screenshots are the two assets
-this repository still owes the stores, and both need a simulator — see
-`EVIDENCE.md` §87.
+keep true, not a placeholder. The app icon and splash artwork now live in
+`apps/mobile/assets/` and are wired through `app.json` (`icon`,
+`android.adaptiveIcon` and `expo-splash-screen`); the six store screenshots are
+the remaining asset the repository owes the stores and still need a simulator —
+see `EVIDENCE.md` §87 and §101.
 
 **The first simulator and emulator run happened (#179).** The app was built and
 walked on an iPhone 18 Pro simulator (iOS 27.0) and a `Pixel_8_API_36` emulator,
 fixing cold-launch routing, the week's pack-id route contract and Google
 sign-in rendering with no client id. The paragraphs above that say "no
 simulator has run" describe the state at the time of each issue; what is still
-unphotographed is the store set, the app icon, a physical device and a folded
-posture. `EVIDENCE.md` §89 has the walks and the limits.
+unphotographed is the store screenshot set, a physical device and a folded
+posture. The app icon and splash artwork now ship with the app
+(`EVIDENCE.md` §101). `EVIDENCE.md` §89 has the walks and the limits.
 
 ## 8. Cost, and what could go wrong
 

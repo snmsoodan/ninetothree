@@ -382,10 +382,10 @@ decision.
   only debug builds on a simulator/emulator have run. CI runs the Android flow set
   only; iOS is local-only. Maestro Cloud cannot seed and has not been run.
 - No store submission has been made: `eas.json` and the store artefacts are
-  written and machine-checked, but there is no EAS account, no signing
-  certificate and no app icon. `apps/mobile/store/SCREENSHOTS.md` is a capture
-  brief, not six screenshots, because capturing one has not been done yet
-  (§15.4).
+  written and machine-checked, and `app.json` now points at the real app icon
+  and splash artwork, but there is no EAS account and no signing certificate.
+  `apps/mobile/store/SCREENSHOTS.md` is a capture brief, not six screenshots,
+  because capturing one has not been done yet (§15.4).
 
 ---
 
@@ -475,9 +475,12 @@ on both (`EVIDENCE.md` §89), but `SCREENSHOTS.md` is still a brief: six scenes,
 the screen each is taken from, the overlay headline and sub, and both stores'
 required pixel sizes. Capture them on a seeded returning-parent build for each
 platform — onboarding cannot be completed until #157 is filled in — then put
-the PNGs in the console by hand. The app icon does not exist yet and is the one
-asset this issue could not generate; `app.json` has no `icon` key, so Expo falls
-back to its placeholder rather than shipping a fake one.
+the PNGs in the console by hand. The app icon and splash artwork do exist:
+`apps/mobile/assets/icon.png` (opaque clay clock), `adaptive-icon.png`
+(foreground for Android adaptive icons) and `splash-icon.png` (light and dark
+splash) are configured through `icon`, `android.adaptiveIcon` and
+`expo-splash-screen` in `app.json`. Re-run `expo prebuild` after changing them so
+the native asset catalogs and Android mipmaps are regenerated.
 
 ---
 
