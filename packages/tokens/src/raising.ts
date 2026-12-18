@@ -16,19 +16,52 @@ const clamp01 = (value: number): number => Math.min(1, Math.max(0, value));
 /**
  * The ink weight of the background walk.
  *
- * Four per cent is a watermark: legible as a drawing when you look for it,
- * never something you read past. A tenth was still too prominent on a phone
- * and pulled attention away from the page, so it is deliberately much fainter.
+ * Two per cent is a whisper of a watermark: you can find the drawing if you go
+ * looking, but it never competes with the page. Ten per cent was too prominent
+ * and even four per cent was still noticeable on a phone, so it sits right at
+ * the edge of visibility.
  */
-export const FIGURE_OPACITY = 0.04;
+export const FIGURE_OPACITY = 0.02;
 
 /**
- * The stage the twenty drawings were made on, in pixels. A viewport at least
- * this shape can show one whole scene; a taller phone stacks whole scenes down
- * the page rather than cropping one of them.
+ * The stage the twenty drawings were made on, in pixels. Every viewport shows
+ * one whole scene, scaled to fit and centred rather than cropped or repeated.
  */
 export const ART_WIDTH = 1100;
 export const ART_HEIGHT = 838;
+
+/**
+ * Where one whole scene sits inside a viewport: scaled to fit, centred.
+ *
+ * `contain`, not `cover`, so no part of the figure is cut off on a phone, and
+ * one copy, not a tiled repeat, so a tall screen never shows the same family
+ * three times down the page. The maths lives here so web and native place the
+ * stage identically.
+ */
+export function fitStage(
+  viewportWidth: number,
+  viewportHeight: number,
+): { width: number; height: number; left: number; top: number } {
+  if (
+    !Number.isFinite(viewportWidth) ||
+    !Number.isFinite(viewportHeight) ||
+    viewportWidth <= 0 ||
+    viewportHeight <= 0
+  ) {
+    return { width: 0, height: 0, left: 0, top: 0 };
+  }
+  const scale = Math.min(viewportWidth / ART_WIDTH, viewportHeight / ART_HEIGHT);
+  // Clamp after scaling: the product of a scale and the size it came from can
+  // land a fraction of a pixel over the viewport and cause a scrollbar.
+  const width = Math.min(viewportWidth, ART_WIDTH * scale);
+  const height = Math.min(viewportHeight, ART_HEIGHT * scale);
+  return {
+    width,
+    height,
+    left: (viewportWidth - width) / 2,
+    top: (viewportHeight - height) / 2,
+  };
+}
 
 /**
  * How much scrolling one walk takes: a page and a half.

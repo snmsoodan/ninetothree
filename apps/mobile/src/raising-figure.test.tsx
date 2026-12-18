@@ -10,7 +10,7 @@ import {
 import { makeApp, withProviders } from "./app-test-utils";
 import type { AppStore } from "./store-context";
 import { RaisingFigure } from "./raising-figure";
-import { ART_HEIGHT, ART_WIDTH, FIGURE_OPACITY } from "@ninetothree/tokens/raising";
+import { FIGURE_OPACITY, fitStage } from "@ninetothree/tokens/raising";
 import { ART, imageSource } from "./raising-art";
 
 const route = vi.hoisted(() => ({ pathname: "/today" }));
@@ -141,8 +141,8 @@ async function flush() {
   });
 }
 
-function frame(index: number, row = 0): HTMLElement {
-  return screen.getByTestId(`raising-figure-frame-${row}-${index}`);
+function frame(index: number): HTMLElement {
+  return screen.getByTestId(`raising-figure-frame-${index}`);
 }
 
 function frameSrcs(): string[] {
@@ -194,26 +194,25 @@ describe("the native raising figure", () => {
     }
   });
 
-  it("stacks whole scenes down a tall viewport so the drawing fills it without cropping", async () => {
-    const rowHeight = (viewport.width * ART_HEIGHT) / ART_WIDTH;
-    const rows = Math.max(1, Math.ceil(viewport.height / rowHeight));
+  it("draws one whole scene centred on a tall phone, never repeated down the page", async () => {
+    const stage = fitStage(viewport.width, viewport.height);
     await mount();
 
-    expect(rows).toBe(3);
-    expect(screen.getAllByTestId(/^raising-figure-row-/)).toHaveLength(rows);
-    expect(rows * rowHeight).toBeGreaterThanOrEqual(viewport.height);
-    for (let row = 0; row < rows; row++) {
-      const style = getComputedStyle(screen.getByTestId(`raising-figure-row-${row}`));
-      expect(style.position).toBe("absolute");
-      expect(parseFloat(style.top)).toBeCloseTo(row * rowHeight);
-      expect(parseFloat(style.width)).toBeCloseTo(viewport.width);
-      expect(parseFloat(style.height)).toBeCloseTo(rowHeight);
-    }
+    expect(screen.getAllByTestId(/^raising-figure-stage$/)).toHaveLength(1);
+    expect(screen.queryAllByTestId(/^raising-figure-row-/)).toHaveLength(0);
+    expect(screen.getAllByTestId(/^raising-figure-frame-/)).toHaveLength(4);
+    const style = getComputedStyle(screen.getByTestId("raising-figure-stage"));
+    expect(style.position).toBe("absolute");
+    expect(parseFloat(style.left)).toBeCloseTo(stage.left);
+    expect(parseFloat(style.top)).toBeCloseTo(stage.top);
+    expect(parseFloat(style.width)).toBeCloseTo(stage.width);
+    expect(parseFloat(style.height)).toBeCloseTo(stage.height);
+    expect(stage.height).toBeLessThan(viewport.height);
     for (let index = 0; index < 4; index++) {
-      const style = getComputedStyle(frame(index));
-      expect(style.position).toBe("absolute");
-      expect(style.width).toBe("100%");
-      expect(style.height).toBe("100%");
+      const frameStyle = getComputedStyle(frame(index));
+      expect(frameStyle.position).toBe("absolute");
+      expect(frameStyle.width).toBe("100%");
+      expect(frameStyle.height).toBe("100%");
     }
     expect(Number(getComputedStyle(screen.getByTestId("raising-figure-art")).opacity)).toBeCloseTo(
       FIGURE_OPACITY,

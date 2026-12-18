@@ -1,5 +1,7 @@
 import { describe, expect, it } from "vitest";
 import {
+  ART_HEIGHT,
+  ART_WIDTH,
   FIGURE_OPACITY,
   FRAMES,
   FRAME_FADE_MS,
@@ -7,6 +9,7 @@ import {
   THEMES,
   TRAVEL,
   raiseProgress,
+  fitStage,
   raiseSpan,
   themeForPath,
   walkFrame,
@@ -16,7 +19,41 @@ import {
 describe("the background ink weight", () => {
   it("stays a faint watermark rather than a picture competing with the page", () => {
     expect(FIGURE_OPACITY).toBeGreaterThan(0);
-    expect(FIGURE_OPACITY).toBeLessThanOrEqual(0.05);
+    expect(FIGURE_OPACITY).toBeLessThanOrEqual(0.03);
+  });
+});
+
+describe("fitting one whole scene", () => {
+  it("fits a wide screen by height and centres it", () => {
+    const stage = fitStage(1440, 900);
+    expect(stage.height).toBe(900);
+    expect(stage.width).toBeCloseTo((ART_WIDTH / ART_HEIGHT) * 900);
+    expect(stage.left).toBeCloseTo((1440 - stage.width) / 2);
+    expect(stage.top).toBe(0);
+  });
+
+  it("fits a tall phone by width and centres it without repeating", () => {
+    const stage = fitStage(440, 956);
+    expect(stage.width).toBe(440);
+    expect(stage.height).toBeCloseTo((440 * ART_HEIGHT) / ART_WIDTH);
+    expect(stage.left).toBe(0);
+    expect(stage.top).toBeCloseTo((956 - stage.height) / 2);
+    expect(stage.height).toBeLessThan(956);
+  });
+
+  it("keeps the aspect ratio and has no stage for an empty viewport", () => {
+    for (const [w, h] of [
+      [320, 568],
+      [768, 1024],
+      [1100, 838],
+    ] as const) {
+      const stage = fitStage(w, h);
+      expect(stage.width / stage.height).toBeCloseTo(ART_WIDTH / ART_HEIGHT);
+      expect(stage.width).toBeLessThanOrEqual(w);
+      expect(stage.height).toBeLessThanOrEqual(h);
+    }
+    expect(fitStage(0, 800)).toEqual({ width: 0, height: 0, left: 0, top: 0 });
+    expect(fitStage(800, Number.NaN)).toEqual({ width: 0, height: 0, left: 0, top: 0 });
   });
 });
 

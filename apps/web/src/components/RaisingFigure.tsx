@@ -28,11 +28,10 @@ import {
  * passes, landing on frame 0 at rest. Hard cuts between four drawings read as a
  * slide show, so the layers cross-fade over `FRAME_FADE_MS` — the overlap is the
  * blur a real leg leaves between two positions, and the parent's own ink
- * carries it. `100% auto` (not `cover`) sizes them: the whole drawing has to be
- * on the page, and a tall phone viewport was cropping most of it away. On a
- * tall screen the scene repeats down the page instead of leaving the top and
- * bottom flat, so the paper is covered edge to edge without stretching or
- * cutting a figure.
+ * carries it. `contain` (not `cover`) sizes them: the whole drawing has to be
+ * on the page, and a tall phone viewport was cropping most of it away. One
+ * whole scene is centred, with no repeat: tiling a tall screen showed the same
+ * family three times down the page.
  *
  * Each part of the app gets its own cycle — a family of three where it opens, a
  * pregnant woman over the weeks, a toddler over growth, a newborn being held
@@ -79,7 +78,7 @@ export function RaisingFigure({ pathname }: { pathname?: string } = {}) {
       if (!art.current) return;
       art.current.style.transform = `translate3d(${offset.x}px, ${offset.y}px, 0) rotate(${offset.sway}deg)`;
 
-      // Opacity on four stacked copies: one drawing visible, the rest painted
+      // Opacity on the four pose layers: one drawing visible, the rest painted
       // out, so there is never a moment with two bodies on screen.
       const index = walkFrame(t);
       if (index === shown.current) return;
@@ -170,13 +169,13 @@ export function RaisingFigure({ pathname }: { pathname?: string } = {}) {
                 opacity: i === 0 ? 1 : 0,
                 transition: `opacity ${FRAME_FADE_MS}ms linear`,
                 maskImage: `url(${src})`,
-                maskSize: "100% auto",
-                maskRepeat: "repeat-y",
-                maskPosition: "center top",
+                maskSize: "contain",
+                maskRepeat: "no-repeat",
+                maskPosition: "center center",
                 WebkitMaskImage: `url(${src})`,
-                WebkitMaskSize: "100% auto",
-                WebkitMaskRepeat: "repeat-y",
-                WebkitMaskPosition: "center top",
+                WebkitMaskSize: "contain",
+                WebkitMaskRepeat: "no-repeat",
+                WebkitMaskPosition: "center center",
               }}
             />
           );
