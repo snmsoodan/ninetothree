@@ -1,7 +1,7 @@
 import { act, render, screen, waitFor } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { RaisingFigure } from "./RaisingFigure";
-import { FRAME_FADE_MS, TRAVEL } from "./raising";
+import { FIGURE_OPACITY, FRAME_FADE_MS, TRAVEL } from "@ninetothree/tokens/raising";
 
 /** A `MediaQueryList` that answers one question and can be flipped later. */
 function matchMedia(matches: boolean) {
@@ -82,7 +82,9 @@ describe("RaisingFigure", () => {
       // A mask over `bg-current` is what lets the line follow the theme; an
       // `<img>` would be a black drawing in dark mode and a black one in light.
       expect(style).toContain("mask-image");
-      expect(style).toContain("contain");
+      expect(style).toContain("mask-size: 100% auto");
+      expect(style).toContain("mask-repeat: repeat-y");
+      expect(style).toContain("mask-position: center top");
       expect(layer.className).toContain("bg-current");
     }
   });
@@ -151,7 +153,7 @@ describe("RaisingFigure", () => {
   it("is faint, so it never competes with the words", () => {
     matchMedia(false);
     render(<RaisingFigure />);
-    expect(art().className).toContain("opacity-[0.07]");
+    expect(art().style.opacity).toBe(String(FIGURE_OPACITY));
   });
 
   it("walks the family forward as the page scrolls", async () => {

@@ -297,6 +297,9 @@ importers:
       '@ninetothree/rules':
         specifier: workspace:*
         version: link:../../packages/rules
+      '@ninetothree/tokens':
+        specifier: workspace:*
+        version: link:../../packages/tokens
       '@ninetothree/ui':
         specifier: workspace:*
         version: link:../../packages/ui

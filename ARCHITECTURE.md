@@ -781,8 +781,9 @@ them.
 What already crosses is the large, slow, expensive part: `packages/content` (85
 packs, every citation, every red flag) and `packages/rules` are plain TypeScript
 with no React and no DOM, and the 108 design tokens are values rather than CSS
-classes. What does not cross is the view layer — Radix components, Tailwind,
-print stylesheets, the drawn scroll walk.
+classes. What does not cross is the view layer — Radix components, Tailwind and
+print stylesheets. Even the drawn scroll walk now crosses as shared math, a
+scroll source and byte-identical art, with a small renderer on each platform.
 
 The data access crosses almost for free, which an early draft of this section got
 wrong: `/week/[id]` is static over the pack registry and reads no database,
@@ -899,3 +900,20 @@ one React — Expo pins 19.3.0 exactly, and a `^19` peer had quietly installed a
 second copy that crashed the web suite on `useRef`. The shell's 39 tests cover
 links, storage and boot, not pixels: no simulator has run, and that limitation is
 stated in `EVIDENCE.md` §76 rather than implied away.
+
+The seventh seam is the background walk (#208). The web's illustration behind
+every screen used to be web-only, which meant a parent who moved from the site
+to the phone lost a piece of the product's character. Its geometry and route
+themes now live in `@ninetothree/tokens/raising`, where both clients call the
+same `raiseProgress`, `raiseSpan`, `walkFrame`, `walkOffset` and `themeForPath`.
+The 20 PNG frames (five themes, four poses) are copied from
+`apps/web/public/art` into `apps/mobile/assets/art`, and a mobile test fails if
+any byte drifts between the two. `@ninetothree/ui-native` owns a scroll source:
+`Screen` reports its layout height and scroll offset, and the mobile
+`RaisingFigure` overlay consumes the same provider. The native overlay matches
+the web's rules — 7% ink tint, four-frame 320ms crossfade, scroll-driven easing,
+still frame for reduced motion, hidden on `/safety`, `/triage`, `/print` and for
+high contrast or darker colours, and hidden from assistive technology because it
+is scenery. The renderers remain separate (`Animated` on native, CSS transitions
+on web), so the shared tests prove structure and behaviour; the visual check is
+the device run recorded in `EVIDENCE.md` §102.

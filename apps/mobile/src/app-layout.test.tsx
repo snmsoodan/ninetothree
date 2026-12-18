@@ -91,6 +91,7 @@ vi.mock("expo-router", async () => {
 
   return {
     useRouter: () => router,
+    usePathname: () => "/today",
     useLocalSearchParams: () => ({}),
     Redirect,
     Stack,
@@ -166,6 +167,7 @@ describe("the root layout", () => {
     await waitFor(() => expect(screen.queryByTestId("boot-splash")).toBeNull());
 
     expect(screen.getByTestId("root-stack")).toBeTruthy();
+    expect(screen.getByTestId("raising-figure")).toBeTruthy();
     expect(screen.getByTestId("stack-screen-index").getAttribute("data-header-shown")).toBe(
       "false",
     );

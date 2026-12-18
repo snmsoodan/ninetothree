@@ -66,3 +66,10 @@ export { RadioGroup, type RadioGroupProps, type RadioOption } from "./radio-grou
 export { TextField, type TextFieldProps } from "./text-field.tsx";
 export { ProgressRing, RING_TICKS, filledTicks, type ProgressRingProps } from "./progress-ring.tsx";
 export { Screen, Sheet, type ScreenProps, type SheetProps } from "./screen.tsx";
+export {
+  RaisingScrollProvider,
+  createRaisingScrollSource,
+  useRaisingScrollSource,
+  type RaisingScrollSource,
+  type RaisingScrollState,
+} from "./raising-scroll.tsx";

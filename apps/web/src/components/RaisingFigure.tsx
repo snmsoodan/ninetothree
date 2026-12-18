@@ -3,6 +3,7 @@
 import { usePathname } from "next/navigation";
 import { useEffect, useRef } from "react";
 import {
+  FIGURE_OPACITY,
   FRAMES,
   FRAME_FADE_MS,
   raiseProgress,
@@ -10,7 +11,7 @@ import {
   themeForPath,
   walkFrame,
   walkOffset,
-} from "./raising";
+} from "@ninetothree/tokens/raising";
 
 /**
  * A family walking, faintly, over the page.
@@ -27,8 +28,11 @@ import {
  * passes, landing on frame 0 at rest. Hard cuts between four drawings read as a
  * slide show, so the layers cross-fade over `FRAME_FADE_MS` — the overlap is the
  * blur a real leg leaves between two positions, and the parent's own ink
- * carries it. `contain` (not `cover`) sizes them: the whole drawing has to be on
- * the page, and a tall phone viewport was cropping most of it away.
+ * carries it. `100% auto` (not `cover`) sizes them: the whole drawing has to be
+ * on the page, and a tall phone viewport was cropping most of it away. On a
+ * tall screen the scene repeats down the page instead of leaving the top and
+ * bottom flat, so the paper is covered edge to edge without stretching or
+ * cutting a figure.
  *
  * Each part of the app gets its own cycle — a family of three where it opens, a
  * pregnant woman over the weeks, a toddler over growth, a newborn being held
@@ -148,8 +152,8 @@ export function RaisingFigure({ pathname }: { pathname?: string } = {}) {
         ref={art}
         data-testid="raising-figure-art"
         data-frame="0"
-        className="relative h-full w-full opacity-[0.07] [will-change:transform]"
-        style={{ transformOrigin: "50% 100%" }}
+        className="relative h-full w-full [will-change:transform]"
+        style={{ opacity: FIGURE_OPACITY, transformOrigin: "50% 100%" }}
       >
         {Array.from({ length: FRAMES }, (_, i) => {
           const src = `/art/${theme}-${i + 1}.png`;
@@ -166,13 +170,13 @@ export function RaisingFigure({ pathname }: { pathname?: string } = {}) {
                 opacity: i === 0 ? 1 : 0,
                 transition: `opacity ${FRAME_FADE_MS}ms linear`,
                 maskImage: `url(${src})`,
-                maskSize: "contain",
-                maskRepeat: "no-repeat",
-                maskPosition: "center center",
+                maskSize: "100% auto",
+                maskRepeat: "repeat-y",
+                maskPosition: "center top",
                 WebkitMaskImage: `url(${src})`,
-                WebkitMaskSize: "contain",
-                WebkitMaskRepeat: "no-repeat",
-                WebkitMaskPosition: "center center",
+                WebkitMaskSize: "100% auto",
+                WebkitMaskRepeat: "repeat-y",
+                WebkitMaskPosition: "center top",
               }}
             />
           );

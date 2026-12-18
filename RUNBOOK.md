@@ -482,6 +482,13 @@ splash) are configured through `icon`, `android.adaptiveIcon` and
 `expo-splash-screen` in `app.json`. Re-run `expo prebuild` after changing them so
 the native asset catalogs and Android mipmaps are regenerated.
 
+The background walk frames are a second, separate copy: `apps/web/public/art/`
+is the source of truth and the same 20 PNGs live in `apps/mobile/assets/art/`.
+`src/app-assets.test.ts` refuses to let the two sets drift. If the web art
+changes, copy all 20 files into the mobile folder and run the mobile tests;
+Metro picks them up through static imports in `src/raising-art.ts`, so no
+prebuild is needed.
+
 ---
 
 ---

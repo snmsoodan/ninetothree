@@ -14,6 +14,22 @@
 const clamp01 = (value: number): number => Math.min(1, Math.max(0, value));
 
 /**
+ * The ink weight of the background walk.
+ *
+ * A tenth reads as a drawing on every surface — light paper, dark paper and
+ * the raised cards — without competing with the words laid over it.
+ */
+export const FIGURE_OPACITY = 0.1;
+
+/**
+ * The stage the twenty drawings were made on, in pixels. A viewport at least
+ * this shape can show one whole scene; a taller phone stacks whole scenes down
+ * the page rather than cropping one of them.
+ */
+export const ART_WIDTH = 1100;
+export const ART_HEIGHT = 838;
+
+/**
  * How much scrolling one walk takes: a page and a half.
  *
  * Shorter and the group slides past while the parent is still reading the
@@ -99,8 +115,8 @@ export function walkOffset(t: number): { x: number; y: number; sway: number } {
  * Four drawings at a walking pace are a slide show, not a walk, so the layers
  * cross-fade rather than cutting: each drawing arrives over `FRAME_FADE_MS`
  * and the two overlap, which is the blur a real leg has between two positions.
- * At seven per cent ink the overlap never reaches the sum of the two, so it
- * cannot darken the line.
+ * At a tenth ink the overlap never reaches the sum of the two, so it cannot
+ * darken the line.
  */
 export function walkFrame(t: number): number {
   const step = clamp01(Number.isFinite(t) ? t : 0);
