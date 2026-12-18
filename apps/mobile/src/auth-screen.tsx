@@ -28,6 +28,7 @@ export interface AuthScreenProps {
   onGoogle: () => void;
   onApple: () => void;
   onSignOut: () => void;
+  onDone?: () => void;
   layout?: Layout;
   testID?: string;
 }
@@ -39,6 +40,7 @@ export function AuthScreen({
   onGoogle,
   onApple,
   onSignOut,
+  onDone,
   layout,
   testID = "screen-signin",
 }: AuthScreenProps) {
@@ -68,6 +70,11 @@ export function AuthScreen({
             muted
           >{`This device is signed in as ${who}. Your shelf, pins and household follow you here.`}</Body>
         </View>
+        {onDone ? (
+          <Button block onPress={onDone} testID="sign-in-done">
+            Back to the app
+          </Button>
+        ) : null}
         <Button variant="secondary" block onPress={onSignOut} testID="sign-out">
           Sign out
         </Button>

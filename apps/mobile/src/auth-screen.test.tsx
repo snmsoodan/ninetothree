@@ -66,9 +66,12 @@ describe("the sign-in card", () => {
     expect(screen.getByText("Opening the provider…")).toBeTruthy();
   });
 
-  it("names the account and offers sign-out when signed in", () => {
-    const handlers = draw({ session: SESSION, phase: "signed-in" });
+  it("names the account, offers a way back, and offers sign-out when signed in", () => {
+    const onDone = vi.fn();
+    const handlers = draw({ session: SESSION, phase: "signed-in", onDone });
     expect(screen.getByText(/signed in as Sam/)).toBeTruthy();
+    fireEvent.click(screen.getByTestId("sign-in-done"));
+    expect(onDone).toHaveBeenCalledOnce();
     fireEvent.click(screen.getByTestId("sign-out"));
     expect(handlers.onSignOut).toHaveBeenCalledOnce();
   });

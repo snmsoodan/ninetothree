@@ -68,6 +68,9 @@ function Gate() {
 
 beforeEach(() => {
   router.back.mockReset();
+  router.replace.mockReset();
+  router.canGoBack.mockReset();
+  router.canGoBack.mockReturnValue(true);
   auth.google.mockReset();
   auth.apple.mockReset();
   auth.appleAvailable = true;
@@ -78,13 +81,15 @@ beforeEach(() => {
 });
 
 describe("the signin route", () => {
-  it("signs in with Google, keeps the session, and signs out", async () => {
+  it("signs in with Google, keeps the session, returns to the app, and signs out", async () => {
     auth.google.mockResolvedValue({ state: "token", token: "id-token" });
     const fetch = vi.spyOn(globalThis, "fetch").mockResolvedValue(exchangeResponse() as never);
     const view = draw();
 
     fireEvent.click(screen.getByTestId("sign-in-google"));
     await screen.findByText(/signed in as Sam/);
+    await waitFor(() => expect(router.back).toHaveBeenCalledTimes(1));
+    expect(router.replace).not.toHaveBeenCalled();
     expect(auth.google).toHaveBeenCalledTimes(1);
     const [exchangeUrl, exchangeInit] = fetch.mock.calls[0]!;
     expect(String(exchangeUrl)).toBe("https://ninetothree.com/api/auth/native/exchange");
@@ -95,13 +100,50 @@ describe("the signin route", () => {
     expect(SecureStore.setItemAsync).toHaveBeenCalledWith(SESSION_KEY, JSON.stringify(SESSION));
 
     fireEvent.click(screen.getByTestId("sign-out"));
-    await waitFor(() => expect(router.back).toHaveBeenCalledTimes(1));
+    await waitFor(() => expect(router.back).toHaveBeenCalledTimes(2));
     expect(SecureStore.deleteItemAsync).toHaveBeenCalledWith(SESSION_KEY);
     const [deleteUrl, deleteInit] = fetch.mock.calls[1]!;
     expect(String(deleteUrl)).toBe("https://ninetothree.com/api/auth/native/session");
     expect(deleteInit?.method).toBe("DELETE");
     expect(deleteInit?.headers).toMatchObject({ authorization: "Bearer token-123" });
     await screen.findByTestId("sign-in-google");
+    view.unmount();
+  });
+
+  it("returns to the Together tab when sign-in has no screen to go back to", async () => {
+    router.canGoBack.mockReturnValue(false);
+    auth.google.mockResolvedValue({ state: "token", token: "id-token" });
+    vi.spyOn(globalThis, "fetch").mockResolvedValue(exchangeResponse() as never);
+    const view = draw();
+
+    fireEvent.click(screen.getByTestId("sign-in-google"));
+    await screen.findByText(/signed in as Sam/);
+    await waitFor(() => expect(router.replace).toHaveBeenCalledWith("/together"));
+    expect(router.back).not.toHaveBeenCalled();
+    view.unmount();
+  });
+
+  it("returns to the Together tab when signing out has no screen to go back to", async () => {
+    router.canGoBack.mockReturnValue(false);
+    secure.stored = JSON.stringify(SESSION);
+    vi.spyOn(globalThis, "fetch").mockResolvedValue(exchangeResponse() as never);
+    const view = draw();
+
+    await screen.findByText(/signed in as Sam/);
+    fireEvent.click(screen.getByTestId("sign-out"));
+    await waitFor(() => expect(router.replace).toHaveBeenCalledWith("/together"));
+    expect(router.back).not.toHaveBeenCalled();
+    view.unmount();
+  });
+
+  it("offers a way back when the screen is opened while already signed in", async () => {
+    secure.stored = JSON.stringify(SESSION);
+    vi.spyOn(globalThis, "fetch").mockResolvedValue(exchangeResponse() as never);
+    const view = draw();
+
+    await screen.findByText(/signed in as Sam/);
+    fireEvent.click(screen.getByTestId("sign-in-done"));
+    expect(router.back).toHaveBeenCalledTimes(1);
     view.unmount();
   });
 
