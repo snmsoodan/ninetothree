@@ -1,5 +1,6 @@
 import { act, render, screen } from "@testing-library/react";
 import { AccessibilityInfo } from "react-native";
+import type * as ReactNative from "react-native";
 import { afterEach, beforeAll, beforeEach, describe, expect, it, vi } from "vitest";
 import {
   RaisingScrollProvider,
@@ -9,9 +10,16 @@ import {
 import { makeApp, withProviders } from "./app-test-utils";
 import type { AppStore } from "./store-context";
 import { RaisingFigure } from "./raising-figure";
+import { ART_HEIGHT, ART_WIDTH, FIGURE_OPACITY } from "@ninetothree/tokens/raising";
 import { ART, imageSource } from "./raising-art";
 
 const route = vi.hoisted(() => ({ pathname: "/today" }));
+const viewport = vi.hoisted(() => ({ width: 440, height: 956 }));
+
+vi.mock("react-native", async (importOriginal) => {
+  const actual = (await importOriginal()) as typeof ReactNative;
+  return { ...actual, useWindowDimensions: () => viewport };
+});
 
 vi.mock("expo-router", () => ({
   usePathname: () => route.pathname,
@@ -133,8 +141,8 @@ async function flush() {
   });
 }
 
-function frame(index: number): HTMLElement {
-  return screen.getByTestId(`raising-figure-frame-${index}`);
+function frame(index: number, row = 0): HTMLElement {
+  return screen.getByTestId(`raising-figure-frame-${row}-${index}`);
 }
 
 function frameSrcs(): string[] {
@@ -186,14 +194,30 @@ describe("the native raising figure", () => {
     }
   });
 
-  it("stretches every frame to the viewport instead of its intrinsic bitmap size", async () => {
+  it("stacks whole scenes down a tall viewport so the drawing fills it without cropping", async () => {
+    const rowHeight = (viewport.width * ART_HEIGHT) / ART_WIDTH;
+    const rows = Math.max(1, Math.ceil(viewport.height / rowHeight));
     await mount();
+
+    expect(rows).toBe(3);
+    expect(screen.getAllByTestId(/^raising-figure-row-/)).toHaveLength(rows);
+    expect(rows * rowHeight).toBeGreaterThanOrEqual(viewport.height);
+    for (let row = 0; row < rows; row++) {
+      const style = getComputedStyle(screen.getByTestId(`raising-figure-row-${row}`));
+      expect(style.position).toBe("absolute");
+      expect(parseFloat(style.top)).toBeCloseTo(row * rowHeight);
+      expect(parseFloat(style.width)).toBeCloseTo(viewport.width);
+      expect(parseFloat(style.height)).toBeCloseTo(rowHeight);
+    }
     for (let index = 0; index < 4; index++) {
       const style = getComputedStyle(frame(index));
       expect(style.position).toBe("absolute");
       expect(style.width).toBe("100%");
       expect(style.height).toBe("100%");
     }
+    expect(Number(getComputedStyle(screen.getByTestId("raising-figure-art")).opacity)).toBeCloseTo(
+      FIGURE_OPACITY,
+    );
   });
 
   it("shows nothing on safety, triage, print, or outside the scroll provider", async () => {

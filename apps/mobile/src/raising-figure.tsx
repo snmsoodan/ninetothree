@@ -1,16 +1,21 @@
 /**
  * The walking illustration behind every screen, matching the web.
  *
- * The same four-frame walk cycle per theme, tinted with the page ink at seven
- * per cent, easing along as the screen scrolls. It is scenery: hidden from
- * assistive technology, never intercepts a touch, stands still when the parent
- * asks for less motion, and disappears for high contrast or print-like pages.
+ * The same four-frame walk cycle per theme, tinted with the page ink at ten
+ * per cent, easing along as the screen scrolls. A tall phone stacks whole
+ * scenes from the top so the drawing fills the viewport without cropping any
+ * of it; a wide screen fits one. It is scenery: hidden from assistive
+ * technology, never intercepts a touch, stands still when the parent asks for
+ * less motion, and disappears for high contrast or print-like pages.
  */
 import { useEffect, useRef, useState, useSyncExternalStore } from "react";
-import { AccessibilityInfo, Animated, StyleSheet, View } from "react-native";
+import { AccessibilityInfo, Animated, StyleSheet, View, useWindowDimensions } from "react-native";
 import { usePathname } from "expo-router";
 import { useRaisingScrollSource, useTheme } from "@ninetothree/ui-native";
 import {
+  ART_HEIGHT,
+  ART_WIDTH,
+  FIGURE_OPACITY,
   FRAME_FADE_MS,
   FRAMES,
   raiseProgress,
@@ -94,9 +99,10 @@ const fill = { position: "absolute" as const, top: 0, right: 0, bottom: 0, left:
 
 const styles = StyleSheet.create({
   overlay: { ...fill, zIndex: 20 },
-  art: { ...fill, opacity: 0.07 },
-  // Image.ios.js prepends the bitmap's own size (1100×838) to the style, so
-  // insets alone would render it at intrinsic size and crop it on the phone.
+  art: { ...fill, opacity: FIGURE_OPACITY },
+  // Each row is an explicit stage the size of the screen wide, keeping the
+  // drawings' own proportions. Image.ios.js would otherwise fall back to the
+  // bitmap's intrinsic 1100×838 points and crop the scene on a phone.
   frame: { ...fill, width: "100%", height: "100%" },
 });
 
@@ -105,6 +111,7 @@ export function RaisingFigure() {
   const themeName = themeForPath(pathname);
   const theme = useTheme();
   const source = useRaisingScrollSource();
+  const window = useWindowDimensions();
   const { store } = useAppStore();
   const reading = useSyncExternalStore(store.subscribe, store.getSnapshot).reading;
   const system = useSystemReading();
@@ -196,6 +203,8 @@ export function RaisingFigure() {
 
   if (hidden || !themeName || !source) return null;
   const art = ART[themeName];
+  const rowHeight = Math.max(1, (window.width * ART_HEIGHT) / ART_WIDTH);
+  const rows = Math.max(1, Math.ceil(window.height / rowHeight));
 
   return (
     <View
@@ -221,15 +230,29 @@ export function RaisingFigure() {
           },
         ]}
       >
-        {art.map((image, index) => (
-          <Animated.Image
-            key={`${themeName}-${index}`}
-            testID={`raising-figure-frame-${index}`}
-            source={image}
-            resizeMode="contain"
-            tintColor={theme.color.ink}
-            style={[styles.frame, { opacity: layers[index] }]}
-          />
+        {Array.from({ length: rows }, (_, row) => (
+          <View
+            key={`${themeName}-row-${row}`}
+            testID={`raising-figure-row-${row}`}
+            style={{
+              position: "absolute",
+              left: 0,
+              top: row * rowHeight,
+              width: window.width,
+              height: rowHeight,
+            }}
+          >
+            {art.map((image, index) => (
+              <Animated.Image
+                key={`${themeName}-${index}`}
+                testID={`raising-figure-frame-${row}-${index}`}
+                source={image}
+                resizeMode="contain"
+                tintColor={theme.color.ink}
+                style={[styles.frame, { opacity: layers[index] }]}
+              />
+            ))}
+          </View>
         ))}
       </Animated.View>
     </View>

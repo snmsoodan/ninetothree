@@ -439,7 +439,7 @@ that it cannot become the thin end of a wedge:
   belongs to it — a parent rocking a newborn on sign-in, a parent with the bump over the
   guide, the walking family on the dashboard, a toddler playing, a parent with a pram on
   the account pages — so the picture never tells a parent a story that is not theirs.
-- **One weight.** A single ink stroke at 7% on paper, no fill, no second colour, no shadow.
+- **One weight.** A single ink stroke at 10% on paper, no fill, no second colour, no shadow.
   Nothing but a silhouette. It is deliberately one step above invisible: legible as a shape
   when you look for it, never something you read past.
 - **Drawn, not computed.** Four rounds of procedural geometry — plotted points, a capsule
@@ -449,8 +449,11 @@ that it cannot become the thin end of a wedge:
   nobody typed. Twenty of them — four poses for each of five moments — because one picture
   cannot swing its legs, and a cycle has four distinct moments.
 - **On screen whole.** The layer is `fixed inset-0`; all twenty poses are composited onto one
-  1100×838 stage and masked to `contain` from the centre, so the drawing is complete on a
-  phone as well as a laptop and the figure does not change size when a parent changes page.
+  1100×838 stage and scaled to the full width so the drawing is complete on a phone as well as
+  a laptop. A viewport taller than the stage repeats the whole scene down the page instead of
+  cropping it or leaving the top and bottom as bare paper, so the background reads as a
+  continuous illustration on every screen shape, and the figure does not change size when a
+  parent changes page.
 - **A walk, not a loop.** The scroll carries them forward 44px over 1.5 viewports, with a 4px
   footfall bob twice per stride, two strides in all, and a 0.6° lean about the feet. Two is
   the number that reads as ambling: a dozen turned the page into a sprint, and a pose every
@@ -470,7 +473,7 @@ that it cannot become the thin end of a wedge:
   same weight on a card as on the paper. `pointer-events: none` and `aria-hidden`, so it
   cannot be focused, tapped, or read aloud.
 - **It does not touch the text.** The ink is `currentColor`, and ink over ink is a
-  no-op: `#1f1f1f` at 7% over `#1f1f1f` is still `#1f1f1f`. The strokes darken paper and
+  no-op: `#1f1f1f` at 10% over `#1f1f1f` is still `#1f1f1f`. The strokes darken paper and
   pass straight through a letter without softening it, which is why the layer can sit
   on top without costing a single point of contrast. It is also why the same file works in
   dark mode, where the ink is `#F2EDE6`.
