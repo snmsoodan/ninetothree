@@ -366,6 +366,16 @@ keep true, not a placeholder. The app icon and splash artwork now live in
 the remaining asset the repository owes the stores and still need a simulator —
 see `EVIDENCE.md` §87 and §101.
 
+**The background walk crosses too (#208).** Both clients share the walk-cycle
+math and route→theme map in `@ninetothree/tokens/raising`, and the 20 PNG frames
+are byte-identical copies checked by `app-assets.test.ts`. A scroll source in
+`@ninetothree/ui-native` lets `Screen` report scroll position, and the mobile
+`RaisingFigure` overlay follows the web's route themes, 7% ink tint, four-frame
+crossfade, scroll easing, reduced-motion rule, high-contrast hiding and
+scenery-only accessibility. `BootSplash` stays plain. The renderers still differ
+(DOM/CSS on web, `Animated` on native), so the device rebuild is the visual
+confirmation; see `EVIDENCE.md` §102.
+
 **The first simulator and emulator run happened (#179).** The app was built and
 walked on an iPhone 18 Pro simulator (iOS 27.0) and a `Pixel_8_API_36` emulator,
 fixing cold-launch routing, the week's pack-id route contract and Google

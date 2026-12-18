@@ -17,7 +17,8 @@
   "exports": {
     ".": "./src/index.ts",
     "./css": "./src/css.ts",
-    "./native": "./src/native.ts"
+    "./native": "./src/native.ts",
+    "./raising": "./src/raising.ts"
   },
   "scripts": {
     "lint": "eslint src scripts --max-warnings 0",

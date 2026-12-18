@@ -10,7 +10,7 @@ import {
   themeForPath,
   walkFrame,
   walkOffset,
-} from "./raising";
+} from "@ninetothree/tokens/raising";
 
 /**
  * A family walking, faintly, over the page.

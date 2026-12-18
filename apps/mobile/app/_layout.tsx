@@ -6,14 +6,23 @@
  * for exactly that long — no minimum, no animation — and then the router takes
  * over.
  */
-import { useEffect, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
+import { View } from "react-native";
 import { Stack, useRouter } from "expo-router";
 import * as SplashScreen from "expo-splash-screen";
 import { StatusBar } from "expo-status-bar";
 import { SafeAreaProvider } from "react-native-safe-area-context";
 import AsyncStorage from "@react-native-async-storage/async-storage";
-import { Screen, Skeleton, ThemeProvider, useTheme } from "@ninetothree/ui-native";
+import {
+  RaisingScrollProvider,
+  Screen,
+  Skeleton,
+  ThemeProvider,
+  createRaisingScrollSource,
+  useTheme,
+} from "@ninetothree/ui-native";
 import { bootStorage } from "../src/boot";
+import { RaisingFigure } from "../src/raising-figure";
 import { StoreProvider, type AppStore } from "../src/store-context";
 import { SessionProvider } from "../src/session-context";
 import { STACK_SCREENS } from "../src/routes";
@@ -43,7 +52,7 @@ export default function RootLayout() {
         {app ? (
           <StoreProvider value={app}>
             <SessionProvider>
-              <RootStack />
+              <AppSurface />
             </SessionProvider>
           </StoreProvider>
         ) : (
@@ -51,6 +60,18 @@ export default function RootLayout() {
         )}
       </ThemeProvider>
     </SafeAreaProvider>
+  );
+}
+
+function AppSurface() {
+  const source = useMemo(() => createRaisingScrollSource(), []);
+  return (
+    <RaisingScrollProvider source={source}>
+      <View style={{ flex: 1 }}>
+        <RootStack />
+        <RaisingFigure />
+      </View>
+    </RaisingScrollProvider>
   );
 }
 

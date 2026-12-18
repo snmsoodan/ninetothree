@@ -60,6 +60,8 @@ export default defineConfig({
         "src/updates.ts",
         "src/updates-screen.tsx",
         "src/week-share.ts",
+        "src/raising-figure.tsx",
+        "src/raising-art.ts",
       ],
       /**
        * Locked to what the suite actually draws. The small number of misses

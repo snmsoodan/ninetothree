@@ -1,7 +1,7 @@
 import { act, render, screen, waitFor } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { RaisingFigure } from "./RaisingFigure";
-import { FRAME_FADE_MS, TRAVEL } from "./raising";
+import { FRAME_FADE_MS, TRAVEL } from "@ninetothree/tokens/raising";
 
 /** A `MediaQueryList` that answers one question and can be flipped later. */
 function matchMedia(matches: boolean) {

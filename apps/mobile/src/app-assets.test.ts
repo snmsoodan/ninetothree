@@ -1,4 +1,4 @@
-import { readFileSync } from "node:fs";
+import { readdirSync, readFileSync } from "node:fs";
 import { resolve } from "node:path";
 import { describe, expect, it } from "vitest";
 
@@ -41,6 +41,22 @@ describe("the mobile app artwork", () => {
       height: 1024,
       colorType: 6,
     });
+  });
+
+  it("keeps every background walk frame byte-for-byte in step with the web", () => {
+    const webArt = resolve(root, "../web/public/art");
+    const mobileArt = resolve(root, "assets/art");
+    const webFiles = readdirSync(webArt)
+      .filter((name) => name.endsWith(".png"))
+      .sort();
+    const mobileFiles = readdirSync(mobileArt)
+      .filter((name) => name.endsWith(".png"))
+      .sort();
+    expect(webFiles).toHaveLength(20);
+    expect(mobileFiles).toEqual(webFiles);
+    for (const file of webFiles) {
+      expect(readFileSync(resolve(mobileArt, file))).toEqual(readFileSync(resolve(webArt, file)));
+    }
   });
 
   it("draws the brand mark on the splash in both light and dark mode", () => {

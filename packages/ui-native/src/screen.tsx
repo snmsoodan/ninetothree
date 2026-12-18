@@ -1,6 +1,17 @@
-import { Modal, Pressable, ScrollView, View, type StyleProp, type ViewStyle } from "react-native";
-import type { ReactNode } from "react";
+import {
+  Modal,
+  Pressable,
+  ScrollView,
+  View,
+  type LayoutChangeEvent,
+  type NativeScrollEvent,
+  type NativeSyntheticEvent,
+  type StyleProp,
+  type ViewStyle,
+} from "react-native";
+import { useCallback, useRef, type ReactNode } from "react";
 import { orderedPanes, paneDirection } from "./layout.ts";
+import { useRaisingScrollSource } from "./raising-scroll.tsx";
 import { useLayoutMode, type Layout } from "./use-layout-mode.ts";
 import { useTheme } from "./theme.tsx";
 import { Heading } from "./text.tsx";
@@ -44,6 +55,32 @@ export function Screen({
   const measured = useLayoutMode();
   const layout = given ?? measured;
   const padding = layout.mode === "compact" ? theme.space[4] : theme.space[6]!;
+  const raising = useRaisingScrollSource();
+  const scrollY = useRef(0);
+  const viewport = useRef(0);
+
+  const report = useCallback(
+    (y: number, height: number) => {
+      raising?.report(y, height);
+    },
+    [raising],
+  );
+
+  const onLayout = useCallback(
+    (event: LayoutChangeEvent) => {
+      viewport.current = event.nativeEvent.layout.height;
+      report(scrollY.current, viewport.current);
+    },
+    [report],
+  );
+
+  const onScroll = useCallback(
+    (event: NativeSyntheticEvent<NativeScrollEvent>) => {
+      scrollY.current = event.nativeEvent.contentOffset.y;
+      report(scrollY.current, viewport.current);
+    },
+    [report],
+  );
 
   // A hinge is a gap in the glass, so the panes are separated by the real gap.
   // Without one, the gutter is a design choice and half of it comes off each
@@ -76,11 +113,17 @@ export function Screen({
   );
 
   return (
-    <View style={[{ flex: 1, backgroundColor: theme.color.paper, padding }, style]} testID={testID}>
+    <View
+      style={[{ flex: 1, backgroundColor: theme.color.paper, padding }, style]}
+      testID={testID}
+      onLayout={onLayout}
+    >
       {scroll ? (
         <ScrollView
           testID={testID ? `${testID}-scroll` : undefined}
           contentContainerStyle={{ gap: theme.space[4], paddingBottom: theme.space[10] }}
+          scrollEventThrottle={16}
+          onScroll={onScroll}
         >
           {body}
         </ScrollView>

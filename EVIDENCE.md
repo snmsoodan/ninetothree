@@ -4070,3 +4070,46 @@ directories are gitignored.
 physical home screen or in a rebuilt release build; that is verified with the
 device rebuild after merge. Store screenshots and store submissions remain
 outstanding.
+
+## 102. The background walk follows the parent onto iOS and Android (issue #208)
+
+**What was built.** The web's walking illustration is no longer web-only. The
+pure walk math and route→theme mapping moved from `apps/web/src/components/`
+into `@ninetothree/tokens/raising` (exported as `@ninetothree/tokens/raising`),
+so the web overlay and the mobile overlay call the same `raiseProgress`,
+`raiseSpan`, `walkFrame`, `walkOffset`, `FRAMES`, `FRAME_FADE_MS` and
+`themeForPath`. The 20 PNG frames from `apps/web/public/art/` were copied
+byte-for-byte to `apps/mobile/assets/art/` and are imported statically in
+`src/raising-art.ts` (with `imageSource()` normalising Metro numeric asset
+ids and web string URLs). `packages/ui-native/src/raising-scroll.tsx` adds a
+`RaisingScrollSource`, provider and hook; `Screen` reports its layout height
+and scroll offset into it. `apps/mobile/src/raising-figure.tsx` is the native
+overlay: route theme, 7% ink tint via `Image` `tintColor`, four `Animated`
+layers crossfading over 320ms, scroll-driven rAF easing with snapping, reset
+to frame 0 for reduced motion, hidden for app contrast `more` or OS high
+contrast/darker colours, hidden on `/safety`, `/triage` and `/print`, and
+hidden from assistive technology with `pointerEvents="none"`. `app/_layout.tsx` wraps the root stack in the provider and overlay; `BootSplash`
+intentionally stays plain.
+
+**Tests.** `packages/tokens` passes 41 tests in 3 files with 100%
+statements/branches/functions/lines (23 in `raising.test.ts`). `packages/ui-native`
+passes 13 files / 88 tests with coverage thresholds met (`raising-scroll.tsx`
+100% across all metrics). `apps/mobile` passes 53 files / 615 tests with
+99.98% statements / 97.5% branches / 99.72% functions / 99.98% lines, including
+13 new overlay tests (theme swaps, hidden routes/contrast/OS settings, missing
+and failing queries, late answers after unmount, subscription cleanup, reduced
+motion, scroll easing/snap, cancellation, asset-source normalisation) and a
+byte-for-byte asset parity test in `src/app-assets.test.ts`. Web tests pass
+after the math move (the shared math tests now live in tokens), and web
+typecheck/lint pass. Mobile lint/typecheck, ui-native lint/typecheck,
+`pnpm tokens:check`, `links:check`, `ux:coverage:check`, `store:check`,
+`content:validate`, `content:registry:check`, `content:indexes:check` and
+Prettier on the changed files were run. `bundle:check` could not validate
+locally because `apps/web/.next` belongs to the running dev server and has a
+dev manifest; CI's production build is the check for it.
+
+**What it does not prove.** The overlay has not yet been seen on a physical
+iPhone or Android device from a rebuilt release; react-native-web tests prove
+the element tree, animation state and accessibility props, not pixels or
+native `Image` tinting. The visual check happens in the device rebuild after
+merge. Store screenshots and store submissions remain outstanding.
