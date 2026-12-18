@@ -1,23 +1,22 @@
 /**
  * The walking illustration behind every screen, matching the web.
  *
- * The same four-frame walk cycle per theme, tinted with the page ink at four
- * per cent, easing along as the screen scrolls. A tall phone stacks whole
- * scenes from the top so the drawing fills the viewport without cropping any
- * of it; a wide screen fits one. It is scenery: hidden from assistive
- * technology, never intercepts a touch, stands still when the parent asks for
- * less motion, and disappears for high contrast or print-like pages.
+ * The same four-frame walk cycle per theme, tinted with the page ink at two
+ * per cent, easing along as the screen scrolls. One whole scene is scaled to
+ * fit the viewport and centred, so nothing is cropped and a tall phone never
+ * shows the same drawing repeated down the page. It is scenery: hidden from
+ * assistive technology, never intercepts a touch, stands still when the parent
+ * asks for less motion, and disappears for high contrast or print-like pages.
  */
 import { useEffect, useRef, useState, useSyncExternalStore } from "react";
 import { AccessibilityInfo, Animated, StyleSheet, View, useWindowDimensions } from "react-native";
 import { usePathname } from "expo-router";
 import { useRaisingScrollSource, useTheme } from "@ninetothree/ui-native";
 import {
-  ART_HEIGHT,
-  ART_WIDTH,
   FIGURE_OPACITY,
   FRAME_FADE_MS,
   FRAMES,
+  fitStage,
   raiseProgress,
   raiseSpan,
   themeForPath,
@@ -100,9 +99,9 @@ const fill = { position: "absolute" as const, top: 0, right: 0, bottom: 0, left:
 const styles = StyleSheet.create({
   overlay: { ...fill, zIndex: 20 },
   art: { ...fill, opacity: FIGURE_OPACITY },
-  // Each row is an explicit stage the size of the screen wide, keeping the
-  // drawings' own proportions. Image.ios.js would otherwise fall back to the
-  // bitmap's intrinsic 1100×838 points and crop the scene on a phone.
+  // The stage keeps the drawings' own proportions so Image.ios.js does not
+  // fall back to the bitmap's intrinsic 1100×838 points and crop the scene.
+  stage: { position: "absolute" },
   frame: { ...fill, width: "100%", height: "100%" },
 });
 
@@ -203,8 +202,7 @@ export function RaisingFigure() {
 
   if (hidden || !themeName || !source) return null;
   const art = ART[themeName];
-  const rowHeight = Math.max(1, (window.width * ART_HEIGHT) / ART_WIDTH);
-  const rows = Math.max(1, Math.ceil(window.height / rowHeight));
+  const stage = fitStage(window.width, window.height);
 
   return (
     <View
@@ -230,30 +228,29 @@ export function RaisingFigure() {
           },
         ]}
       >
-        {Array.from({ length: rows }, (_, row) => (
-          <View
-            key={`${themeName}-row-${row}`}
-            testID={`raising-figure-row-${row}`}
-            style={{
-              position: "absolute",
-              left: 0,
-              top: row * rowHeight,
-              width: window.width,
-              height: rowHeight,
-            }}
-          >
-            {art.map((image, index) => (
-              <Animated.Image
-                key={`${themeName}-${index}`}
-                testID={`raising-figure-frame-${row}-${index}`}
-                source={image}
-                resizeMode="contain"
-                tintColor={theme.color.ink}
-                style={[styles.frame, { opacity: layers[index] }]}
-              />
-            ))}
-          </View>
-        ))}
+        <View
+          testID="raising-figure-stage"
+          style={[
+            styles.stage,
+            {
+              left: stage.left,
+              top: stage.top,
+              width: stage.width,
+              height: stage.height,
+            },
+          ]}
+        >
+          {art.map((image, index) => (
+            <Animated.Image
+              key={`${themeName}-${index}`}
+              testID={`raising-figure-frame-${index}`}
+              source={image}
+              resizeMode="contain"
+              tintColor={theme.color.ink}
+              style={[styles.frame, { opacity: layers[index] }]}
+            />
+          ))}
+        </View>
       </Animated.View>
     </View>
   );

@@ -82,9 +82,9 @@ describe("RaisingFigure", () => {
       // A mask over `bg-current` is what lets the line follow the theme; an
       // `<img>` would be a black drawing in dark mode and a black one in light.
       expect(style).toContain("mask-image");
-      expect(style).toContain("mask-size: 100% auto");
-      expect(style).toContain("mask-repeat: repeat-y");
-      expect(style).toContain("mask-position: center top");
+      expect(style).toContain("mask-size: contain");
+      expect(style).toContain("mask-repeat: no-repeat");
+      expect(style).toContain("mask-position: center center");
       expect(layer.className).toContain("bg-current");
     }
   });
