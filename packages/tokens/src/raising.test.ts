@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
 import {
+  FIGURE_OPACITY,
   FRAMES,
   FRAME_FADE_MS,
   STRIDES,
@@ -11,6 +12,13 @@ import {
   walkFrame,
   walkOffset,
 } from "./raising";
+
+describe("the background ink weight", () => {
+  it("stays a faint watermark rather than a picture competing with the page", () => {
+    expect(FIGURE_OPACITY).toBeGreaterThan(0);
+    expect(FIGURE_OPACITY).toBeLessThanOrEqual(0.05);
+  });
+});
 
 describe("the walk", () => {
   it("spreads over a page and a half of scrolling", () => {
