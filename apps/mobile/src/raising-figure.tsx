@@ -1,7 +1,7 @@
 /**
  * The walking illustration behind every screen, matching the web.
  *
- * The same four-frame walk cycle per theme, tinted with the page ink at ten
+ * The same four-frame walk cycle per theme, tinted with the page ink at four
  * per cent, easing along as the screen scrolls. A tall phone stacks whole
  * scenes from the top so the drawing fills the viewport without cropping any
  * of it; a wide screen fits one. It is scenery: hidden from assistive

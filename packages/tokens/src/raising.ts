@@ -16,10 +16,11 @@ const clamp01 = (value: number): number => Math.min(1, Math.max(0, value));
 /**
  * The ink weight of the background walk.
  *
- * A tenth reads as a drawing on every surface — light paper, dark paper and
- * the raised cards — without competing with the words laid over it.
+ * Four per cent is a watermark: legible as a drawing when you look for it,
+ * never something you read past. A tenth was still too prominent on a phone
+ * and pulled attention away from the page, so it is deliberately much fainter.
  */
-export const FIGURE_OPACITY = 0.1;
+export const FIGURE_OPACITY = 0.04;
 
 /**
  * The stage the twenty drawings were made on, in pixels. A viewport at least
