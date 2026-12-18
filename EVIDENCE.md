@@ -4040,3 +4040,33 @@ and no live backend, so Google sign-in remains unavailable in a build until
 those are configured; Apple sign-in remains untested because the Apple
 Developer Program membership is not active. No App Store or Play submission
 was attempted.
+
+## 101. The app icon and splash artwork exist and are wired into both native builds (issue #206)
+
+**What was built.** `apps/mobile/assets/` now carries the brand mark in three
+rendered forms: `icon.png` (1024×1024 opaque clay `#9a5238` with the paper clock,
+no alpha), `adaptive-icon.png` (transparent paper clock on the clay background
+for Android adaptive icons) and `splash-icon.png` (transparent rounded clay tile
+with the clock, used for both light and dark splash). `app.json` points
+`icon`, `ios.icon` and `android.icon` at `icon.png`, sets
+`android.adaptiveIcon` to `adaptive-icon.png` over `#9a5238`, and passes
+`splash-icon.png` to `expo-splash-screen` in the light and dark blocks.
+
+**Tests.** `src/app-assets.test.ts` reads `app.json` and the PNG headers and
+asserts every target points at a real 1024×1024 PNG, the icon is RGB with no
+alpha, the adaptive and splash assets carry transparency, and the splash still
+has its paper/dark backgrounds. `pnpm --filter @ninetothree/mobile lint`,
+`typecheck` and the targeted Vitest run pass.
+
+**Prebuild check.** `expo prebuild --platform ios --no-install` generated
+`ios/NinetoThree/Images.xcassets/AppIcon.appiconset/App-Icon-1024x1024@1x.png`
+(1024×1024, `hasAlpha: no`) and `SplashScreenLogo.imageset` image and
+`dark_image` sets at 1×/2×/3× (120/240/360 px). `expo prebuild --platform
+android --no-install` generated adaptive and round `mipmap-*/ic_launcher*`
+webp assets plus light and dark `splashscreen_logo.png` drawables. Both native
+directories are gitignored.
+
+**What it does not prove.** The icon and splash have not yet been seen on a
+physical home screen or in a rebuilt release build; that is verified with the
+device rebuild after merge. Store screenshots and store submissions remain
+outstanding.
