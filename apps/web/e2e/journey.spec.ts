@@ -192,11 +192,14 @@ test("the shelf reorders, filters, and holds more than the dashboard shows", asy
 test("the dashboard is one card, and a pin survives the round trip", async ({ page }) => {
   await onboardAsPregnant(page);
 
-  // One primary card, one h1, and no feed of activity.
+  // One primary card, one h1, and no feed of activity. The quieter cards live
+  // behind one disclosure rather than stacking under the week.
   await expect(page.getByRole("heading", { level: 1 })).toHaveCount(1);
+  await expect(page.getByText("Nothing pinned yet.")).not.toBeVisible();
+  await expect(page.getByRole("heading", { name: "Appointments" })).toBeVisible();
+  await page.getByText("More for this week").click();
   await expect(page.getByRole("heading", { name: "Pinned" })).toBeVisible();
   await expect(page.getByText("Nothing pinned yet.")).toBeVisible();
-  await expect(page.getByRole("heading", { name: "Appointments" })).toBeVisible();
   await expect(page.getByRole("heading", { name: "So far" })).toBeVisible();
 
   // Pin something in the week, then come back.
@@ -210,8 +213,10 @@ test("the dashboard is one card, and a pin survives the round trip", async ({ pa
   await expect(page.getByRole("link", { name: pinnedName })).toBeVisible();
   await expect(page.getByText("Nothing pinned yet.")).not.toBeVisible();
 
-  // Unpinning from the dashboard puts the empty state back.
+  // Unpinning from the dashboard puts the empty state back behind More.
   await page.getByRole("button", { name: `Unpin ${pinnedName}` }).click();
+  await expect(page.getByText("Nothing pinned yet.")).not.toBeVisible();
+  await page.getByText("More for this week").click();
   await expect(page.getByText("Nothing pinned yet.")).toBeVisible();
 });
 

@@ -137,8 +137,9 @@ test("what applies at this age: the card and the updates page", async ({ page })
   await page.getByRole("button", { name: "Show me" }).click();
   await expect(page).toHaveURL(/\/today$/);
 
-  // The card sits below the queue, so the picture starts at its heading rather
-  // than at the top of the page.
+  // The card sits behind the one disclosure, so the picture starts at its
+  // heading rather than at the top of the page.
+  await page.getByText("More for this week").click();
   const card = page.getByRole("heading", { name: "Worth knowing now" });
   await card.scrollIntoViewIfNeeded();
   await expect(card).toBeInViewport();

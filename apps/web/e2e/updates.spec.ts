@@ -96,6 +96,7 @@ test("a parent with no dates still sees the recalls we have checked", async ({ p
 test("the dashboard card points at the full page", async ({ page }) => {
   await onboardWithBaby(page, 18);
 
+  await page.getByText("More for this week").click();
   const card = page.getByRole("region", { name: "Worth knowing now" });
   await expect(card.getByText("at 18 months old")).toBeVisible();
   await card.getByRole("link", { name: /more in Updates|All updates/ }).click();

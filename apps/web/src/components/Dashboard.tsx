@@ -148,9 +148,28 @@ export function Dashboard() {
     enabled: state.humour && !quiet,
   });
 
+  const pinList = (
+    <PinList
+      pins={pins}
+      onUnpin={removePin}
+      onRemind={setPinReminder}
+      onShare={
+        together
+          ? (id, shared) => {
+              const pin = pins.find((candidate) => candidate.id === id);
+              if (pin) void share(pin, shared);
+            }
+          : undefined
+      }
+    />
+  );
+
+  // Same split as the phone's Today: a card earns its place on the page by
+  // having something in it. Empty states and the quieter jobs live one tap
+  // away behind one disclosure, so the week stays the loudest thing here.
   return (
     <AppShell stage={label}>
-      <div className="space-y-10">
+      <div className="space-y-8">
         <ReminderCard
           today={reminders.today}
           tomorrow={reminders.tomorrow}
@@ -176,26 +195,43 @@ export function Dashboard() {
             level={1}
           />
         )}
-        <RecallList notices={notices} recalls={recalls} onDismiss={dismissNotice} />
-        <UpdatesCard updates={updates} />
-        <PinList
-          pins={pins}
-          onUnpin={removePin}
-          onRemind={setPinReminder}
-          onShare={
-            together
-              ? (id, shared) => {
-                  const pin = pins.find((candidate) => candidate.id === id);
-                  if (pin) void share(pin, shared);
-                }
-              : undefined
-          }
-        />
-        <YourJobsCard jobs={jobsForYou} />
+        {notices.length > 0 ? (
+          <RecallList notices={notices} recalls={recalls} onDismiss={dismissNotice} />
+        ) : null}
+        {pins.length > 0 ? pinList : null}
         {together ? <TogetherCard people={people} /> : null}
-        <AppointmentList appointments={pack.appointments} unit={pack.stageUnit} />
-        <ShareCard stage={label} />
-        <ProgressLine weeksDone={weeksDone} actionsDone={actionsDone} />
+        {pack.appointments.length > 0 ? (
+          <AppointmentList appointments={pack.appointments} unit={pack.stageUnit} />
+        ) : null}
+        <details className="group rounded-lg border border-line bg-paper-raised">
+          <summary className="flex min-h-11 cursor-pointer list-none items-center justify-between gap-3 rounded-lg px-5 py-4 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-clay [&::-webkit-details-marker]:hidden">
+            <span>
+              <span className="block text-base text-ink">More for this week</span>
+              <span className="block text-sm text-ink-muted">
+                Updates, your jobs, sharing and what you&rsquo;ve finished.
+              </span>
+            </span>
+            <span aria-hidden="true" className="text-sm text-ink-muted group-open:hidden">
+              Show
+            </span>
+            <span aria-hidden="true" className="hidden text-sm text-ink-muted group-open:inline">
+              Hide
+            </span>
+          </summary>
+          <div className="space-y-8 px-5 pb-6 pt-4">
+            {notices.length === 0 ? (
+              <RecallList notices={notices} recalls={recalls} onDismiss={dismissNotice} />
+            ) : null}
+            <UpdatesCard updates={updates} />
+            {pins.length === 0 ? pinList : null}
+            <YourJobsCard jobs={jobsForYou} />
+            {pack.appointments.length === 0 ? (
+              <AppointmentList appointments={pack.appointments} unit={pack.stageUnit} />
+            ) : null}
+            <ShareCard stage={label} />
+            <ProgressLine weeksDone={weeksDone} actionsDone={actionsDone} />
+          </div>
+        </details>
       </div>
     </AppShell>
   );

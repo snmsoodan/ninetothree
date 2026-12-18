@@ -504,6 +504,40 @@ export function todayModel(input: TodayInput): TodayModel {
   return { status: "ready", stage: label, blocks };
 }
 
+/**
+ * What is always on the page.
+ *
+ * A card earns its place on Today by having something in it: the week, the
+ * reminders, a matched recall, a pin, a shared household, a booked visit.
+ * Everything else — the empty states, general updates, jobs, sharing and the
+ * running total — lives behind the one "More for this week" disclosure so a
+ * parent opening the app at 3am sees the week, not a checklist of the app.
+ */
+export function isPrimaryBlock(block: TodayBlock): boolean {
+  switch (block.kind) {
+    case "reminders":
+    case "week":
+    case "quiet":
+    case "lens":
+    case "together":
+      return true;
+    case "recalls":
+    case "pins":
+    case "appointments":
+      return block.items.length > 0;
+    default:
+      return false;
+  }
+}
+
+export function primaryBlocks(blocks: TodayBlock[]): TodayBlock[] {
+  return blocks.filter(isPrimaryBlock);
+}
+
+export function secondaryBlocks(blocks: TodayBlock[]): TodayBlock[] {
+  return blocks.filter((block) => !isPrimaryBlock(block));
+}
+
 /** The week the parent would look at next, when this one is finished. */
 export function aheadOf(state: AppState, today: string): string | null {
   const stageOf = stageInput(state);

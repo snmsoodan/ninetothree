@@ -12,11 +12,6 @@ describe("WeekSummaryCard", () => {
     expect(screen.getByText("The glucose test week")).toBeInTheDocument();
   });
 
-  it("shows how much of the week is done", () => {
-    render(<WeekSummaryCard {...base} progress={progressOf(1)} />);
-    expect(screen.getByText("1 of 3")).toBeInTheDocument();
-  });
-
   it("offers one primary action while the week is open", () => {
     render(<WeekSummaryCard {...base} progress={progressOf(1)} />);
     const link = screen.getByRole("link", { name: "Open this week" });
@@ -49,10 +44,11 @@ describe("WeekSummaryCard", () => {
     );
   });
 
-  it("hides the percentage so the week does not read as a score", () => {
+  it("stays calm: no percentage, ring or count beside the week", () => {
     render(<WeekSummaryCard {...base} progress={progressOf(1)} />);
     expect(screen.queryByText("33%")).not.toBeInTheDocument();
-    expect(screen.getByRole("progressbar")).toHaveAttribute("aria-valuenow", "33");
+    expect(screen.queryByText("1 of 3")).not.toBeInTheDocument();
+    expect(screen.queryByRole("progressbar")).not.toBeInTheDocument();
   });
 
   it("renders without a subtitle", () => {
@@ -61,9 +57,10 @@ describe("WeekSummaryCard", () => {
     expect(screen.getByRole("heading", { level: 1, name: "Week 28" })).toBeInTheDocument();
   });
 
-  it("does not divide by zero on a pack with no actions", () => {
+  it("renders a pack with no actions without a progress ring", () => {
     const empty = { ...TEST_PACK, coreActions: [] };
     render(<WeekSummaryCard {...base} pack={empty} progress={progressOf(0)} />);
-    expect(screen.getByRole("progressbar")).toHaveAttribute("aria-valuenow", "0");
+    expect(screen.queryByRole("progressbar")).not.toBeInTheDocument();
+    expect(screen.getByRole("heading", { level: 1, name: "Week 28" })).toBeInTheDocument();
   });
 });

@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { Badge, ProgressRing } from "@ninetothree/ui";
+import { Badge } from "@ninetothree/ui";
 import type { WeekProgress } from "@/lib/week";
 
 /**
@@ -35,19 +35,7 @@ export function WeekSummaryCard({ pack, progress, stage, href, nextHref }: WeekS
       aria-labelledby="this-week-heading"
       className="rounded-lg border border-line bg-paper-raised p-6 shadow-sm"
     >
-      <div className="flex items-center justify-between gap-3">
-        <Badge tone="clay">{stage}</Badge>
-        <div className="flex items-center gap-2">
-          <span className="text-sm text-ink-faint tabular">
-            {progress.settled} of {progress.total}
-          </span>
-          <ProgressRing
-            value={progress.percent}
-            label={`${progress.settled} of ${progress.total} steps done or skipped`}
-            size={28}
-          />
-        </div>
-      </div>
+      <Badge tone="clay">{stage}</Badge>
 
       <h1 id="this-week-heading" className="mt-3 font-display text-3xl leading-tight text-ink">
         {pack.title}

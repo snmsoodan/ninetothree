@@ -128,36 +128,37 @@ The dashboard is a **shelf**, not a feed. It answers: "what's now, what did I sa
 │  Good morning, Sam                          [ search ]   │
 │                                                          │
 │  ┌────────────────────────────────────────────────────┐  │
-│  │  WEEK 24 OF 40            ████████████░░░░  60%     │  │
-│  │  3 things this week · 1 done                        │  │
+│  │  WEEK 24                                  [ done 1 ]│  │
+│  │  Your baby is about the size of a corn on the cob.  │  │
 │  │  [ Open this week → ]                              │  │
 │  └────────────────────────────────────────────────────┘  │
 │                                                          │
-│  PINNED (4 of 6)                              [ see all ]│
-│  ┌──────────────┐ ┌──────────────┐ ┌──────────────┐     │
-│  │ Car seat     │ │ Hospital bag │ │ 28w OB visit │     │
-│  │ 3 options    │ │ checklist    │ │ 12 Nov       │     │
-│  └──────────────┘ └──────────────┘ └──────────────┘     │
-│                                                          │
 │  COMING UP                                               │
 │  • 28w OB visit — 12 Nov                                │
-│  • 28w bloods — 3 Dec                                   │
 │  • Anomaly scan — done ✓                                │
+│                                                          │
+│  PINNED                                                  │
+│  ┌──────────────┐ ┌──────────────┐                      │
+│  │ Car seat     │ │ Hospital bag │                      │
+│  │ 3 options    │ │ checklist    │                      │
+│  └──────────────┘ └──────────────┘                      │
 │                                                          │
 │  FOR YOUR PARTNER                                        │
 │  • Install the car seat (15 min)          [ assign ]    │
 │  • Read: how to help in week 24           [ read ]      │
 │                                                          │
-│  [ Ask ]  [ Print this week ]  [ Settings ]             │
+│  ▸ More for this week                          Show     │
+│    Updates · your jobs · sharing · what you've finished │
 └──────────────────────────────────────────────────────────┘
 ```
 
 ### Dashboard rules
 
-- **One primary card** (this week). Everything else is secondary.
+- **One primary card** (this week). Reminders, the week, the quiet/partner card and Together sit at the top. Recalls, pins and appointments join them only when they have something to show.
+- **Everything quieter is one tap away.** Updates, your jobs, sharing, the empty recall/pin/appointment states and "So far" live behind a single **More for this week** disclosure. It is closed when the dashboard loads, has a 44px touch target, says Show/Hide in words, and announces whether it is open. The same disclosure, copy and order exist on web, iOS and Android.
 - **Pins max 6 on the dashboard**, unlimited in the library. More than 6 is clutter.
 - **No feed, no "recommended for you", no infinite content.** The dashboard has a bottom.
-- **Progress is weeks completed, not a streak.** A missed week does not reset anything.
+- **No progress numbers next to the week.** The week card carries a done badge, not a ring or "x of y". What you have finished lives behind More as a plain list; a missed week never resets anything.
 - **The partner card is always visible** if a partner is linked.
 - **Search is always one tap away.**
 

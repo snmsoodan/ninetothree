@@ -54,6 +54,8 @@ test("a parent who pinned the high-chair step is told about the recall", async (
 test("a parent who pinned nothing is told nothing is recalled", async ({ page }) => {
   await onboard(page);
 
+  await expect(page.getByText("Nothing recalled.")).not.toBeVisible();
+  await page.getByText("More for this week").click();
   const recalls = page.getByRole("region", { name: "Recalls" });
   await expect(recalls.getByText("Nothing recalled.")).toBeVisible();
   await expect(recalls.getByRole("link", { name: "See what you can pin" })).toBeVisible();
@@ -71,8 +73,12 @@ test("putting a notice away is permanent, across a reload", async ({ page }) => 
   while ((await putAway.count()) > 0) {
     await putAway.first().click();
   }
-  await expect(recalls.getByText("Nothing recalled.")).toBeVisible();
+  // With nothing matched, the card moves behind More as its empty state.
+  await expect(page.getByText("Nothing recalled.")).not.toBeVisible();
+  await page.getByText("More for this week").click();
+  await expect(page.getByText("Nothing recalled.")).toBeVisible();
 
   await page.reload();
-  await expect(recalls.getByText("Nothing recalled.")).toBeVisible();
+  await page.getByText("More for this week").click();
+  await expect(page.getByText("Nothing recalled.")).toBeVisible();
 });

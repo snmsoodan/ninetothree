@@ -1,4 +1,4 @@
-import { render, screen } from "@testing-library/react";
+import { render, screen, within } from "@testing-library/react";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
 vi.mock("next/navigation", () => ({
@@ -148,6 +148,25 @@ describe("Dashboard", () => {
       expect.objectContaining({ id: action.id, title: action.title }),
       false,
     );
+  });
+
+  it("keeps the week card calm and puts quieter cards behind More", async () => {
+    onboard();
+    const userEvent = (await import("@testing-library/user-event")).default.setup();
+    render(<Dashboard />);
+
+    expect(screen.queryByText(/^\d+ of \d+$/)).not.toBeInTheDocument();
+    expect(screen.queryByRole("progressbar")).not.toBeInTheDocument();
+
+    const summary = screen.getByText("More for this week");
+    const more = summary.closest("details");
+    expect(more).not.toBeNull();
+    expect(more).not.toHaveAttribute("open");
+    expect(within(more!).getByText("Nothing recalled.")).toBeInTheDocument();
+    expect(within(more!).getByText("Bringing someone with you")).toBeInTheDocument();
+
+    await userEvent.click(summary);
+    expect(more).toHaveAttribute("open");
   });
 
   it("lets a dated reminder be dismissed", async () => {
