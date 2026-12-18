@@ -43,17 +43,36 @@ beforeEach(() => {
 });
 
 describe("Screen", () => {
-  it("is the paper, padded for a compact window", () => {
+  it("is the paper, with the padding inside the scroll so the indicator hugs the edge", () => {
     const { container } = render(<Screen testID="week">body</Screen>);
     const page = frame(container);
     expect(page.style.backgroundColor).toBe("rgb(251, 249, 246)");
-    expect(page.style.padding).toBe("16px");
+    expect(page.style.padding).toBe("");
+    const scroller = screen.getByTestId("week-scroll");
+    const content = scroller.firstElementChild as HTMLElement;
+    expect(content.style.paddingTop).toBe("16px");
+    expect(content.style.paddingLeft).toBe("16px");
+    expect(content.style.paddingBottom).toBe("40px");
   });
 
   it("spends more room on margins once there is room to spend", () => {
     setWindow({ width: 900, mode: "expanded", columns: 2 });
-    const { container } = render(<Screen>body</Screen>);
-    expect(frame(container).style.padding).toBe("24px");
+    render(<Screen testID="week">body</Screen>);
+    const scroller = screen.getByTestId("week-scroll");
+    const content = scroller.firstElementChild as HTMLElement;
+    expect(content.style.paddingTop).toBe("24px");
+    expect(content.style.paddingLeft).toBe("24px");
+  });
+
+  it("pads a body that does not scroll", () => {
+    const { container } = render(
+      <Screen scroll={false} testID="fixed">
+        body
+      </Screen>,
+    );
+    expect(screen.queryByTestId("fixed-scroll")).toBeNull();
+    const content = frame(container).firstElementChild as HTMLElement;
+    expect(content.style.paddingTop).toBe("16px");
   });
 
   it("scrolls by default and hands the scroll to the body when told not to", () => {

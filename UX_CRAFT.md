@@ -416,6 +416,9 @@ Warm, low-contrast, paper-like. No pure white, no pure black, no saturated brand
 
 **Whitespace is the design.** If a screen feels crowded, remove a feature, not padding.
 
+- **Scroll edge to edge.** Padding belongs inside the scroll content, never around the scroll view, so the platform scroll indicator sits on the physical edge on iOS, Android and the web. iOS scroll indicators use zero insets and never adjust content automatically.
+- **One disclosure for the quiet cards.** Secondary dashboard cards sit behind one full-width "More for this week" control, not a stack of collapsible panels. The control is a real button with a visible Show/Hide label, `aria-expanded` on the web and the native expanded state, and a 44px target. Its content stays in reading order and in the DOM so find-in-page and screen readers can reach it.
+
 ---
 
 ## 11. Iconography and illustration
@@ -527,6 +530,8 @@ WCAG 2.2 AA is the floor, not the goal.
 - Screen reader tested on VoiceOver (iOS/macOS) and NVDA (Windows) before every release.
 - Reading level: aim for age 11. Health content is where plain language matters most.
 - No time limits anywhere. Ever.
+- **Disclosures announce themselves.** Every Show/Hide control exposes its expanded state to assistive technology, keeps its label in words rather than an icon alone, and uses the same copy on web, iOS and Android.
+- **Scroll indicators sit at the edge** on every platform; content padding never pushes the indicator inward.
 
 ---
 

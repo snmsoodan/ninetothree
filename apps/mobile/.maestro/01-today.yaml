@@ -14,7 +14,12 @@ tags:
 - assertVisible:
     id: "today-week"
 - assertVisible: "Week 28"
-- assertVisible: ".*0 of 3.*"
+- scrollUntilVisible:
+    element:
+      id: "screen-today-more-toggle"
+    direction: DOWN
+- tapOn:
+    id: "screen-today-more-toggle"
 - scrollUntilVisible:
     element:
       id: "today-pins"

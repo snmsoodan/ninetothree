@@ -163,6 +163,7 @@ describe("the today tab", () => {
     fireEvent.click(within(screen.getByTestId("today-week")).getByText("Open this week"));
     expect(router.push).toHaveBeenCalledWith("/week/pregnancy-w28");
 
+    fireEvent.click(screen.getByTestId("screen-today-more-toggle"));
     const weekLink = screen.getByText(/^Share Week \d+$/);
     fireEvent.click(weekLink);
     expect(share).toHaveBeenCalledWith({ message: expect.stringContaining("— nine to three") });
@@ -213,6 +214,7 @@ describe("the today tab", () => {
     renderRoute(<TodayTab />, app);
 
     expect(screen.getByTestId("today-week")).toBeTruthy();
+    fireEvent.click(screen.getByTestId("screen-today-more-toggle"));
     const updates = screen.queryByTestId("today-updates");
     if (updates) {
       const link = within(updates)

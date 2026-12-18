@@ -82,6 +82,11 @@ function draw(value: TodayModel, extra?: Partial<TodayHandlers>, layout?: Layout
   return { ...view, spies };
 }
 
+/** Open the one "More for this week" disclosure. */
+function openMore(): void {
+  fireEvent.click(screen.getByTestId("screen-today-more-toggle"));
+}
+
 /** The order the blocks appear in the document, read from their test ids. */
 function order(): string[] {
   const nodes = document.querySelectorAll('[data-testid^="today-"]');
@@ -100,19 +105,35 @@ describe("Today", () => {
     expect(screen.queryByTestId("today-week")).toBeNull();
   });
 
-  it("puts the week above everything else", () => {
+  it("puts the week above everything else, then hides empty cards behind More", () => {
     draw(model());
     const ids = order();
     expect(ids[0]).toBe("today-week");
-    expect(ids).toContain("today-recalls");
-    expect(ids.indexOf("today-week")).toBeLessThan(ids.indexOf("today-recalls"));
+    expect(ids).not.toContain("today-recalls");
+    expect(screen.queryByTestId("today-recalls")).toBeNull();
+    openMore();
+    expect(order()).toContain("today-recalls");
+    expect(order().indexOf("today-week")).toBeLessThan(order().indexOf("today-recalls"));
   });
 
   it("shows the week's title and its badge", () => {
     draw(model());
     const week = screen.getByTestId("today-week");
     expect(within(week).getAllByText("Week 28").length).toBeGreaterThan(0);
-    expect(within(week).getByText(/^\d+ of \d+$/)).toBeTruthy();
+    expect(within(week).queryByText(/^\d+ of \d+$/)).toBeNull();
+  });
+
+  it("keeps More closed until asked, and says whether it is open", () => {
+    draw(model());
+    const toggle = screen.getByTestId("screen-today-more-toggle");
+    expect(toggle.getAttribute("aria-expanded")).toBe("false");
+    expect(screen.queryByTestId("screen-today-more")).toBeNull();
+    expect(screen.queryByTestId("today-share")).toBeNull();
+    fireEvent.click(toggle);
+    expect(toggle.getAttribute("aria-expanded")).toBe("true");
+    expect(screen.getByTestId("screen-today-more")).toBeTruthy();
+    expect(screen.getByTestId("today-share")).toBeTruthy();
+    expect(within(toggle).getByText("Hide")).toBeTruthy();
   });
 
   it("opens the week when the one filled button is pressed", () => {
@@ -127,6 +148,8 @@ describe("Today", () => {
       { people: 2, jobs: [{ id: "j", title: "Pick up the cot", packTitle: null }] },
     );
     draw(value);
+    expect(screen.queryByTestId("today-jobs")).toBeNull();
+    openMore();
     for (const block of value.blocks) {
       expect(screen.getByTestId(`today-${block.kind}`)).toBeTruthy();
     }
@@ -191,8 +214,10 @@ describe("Today", () => {
     expect(spies.onOpenWeek).toHaveBeenCalledWith("pregnancy-w28");
   });
 
-  it("says nothing is recalled rather than hiding the card", () => {
+  it("keeps the empty recalls card behind More", () => {
     draw(model());
+    expect(screen.queryByText("Nothing recalled.")).toBeNull();
+    openMore();
     expect(screen.getByText("Nothing recalled.")).toBeTruthy();
     expect(
       screen.getByText(
@@ -244,10 +269,12 @@ describe("Today", () => {
     expect(spies.onOpenLink).toHaveBeenCalledWith(recall.source.url);
   });
 
-  it("says nothing is pinned yet and points at the shelf", () => {
+  it("keeps the empty pins card behind More and points at the shelf", () => {
     const { spies } = draw(model());
+    expect(screen.queryByText("Nothing pinned yet.")).toBeNull();
+    openMore();
     expect(screen.getByText("Nothing pinned yet.")).toBeTruthy();
-    fireEvent.click(screen.getAllByText("See what you can pin")[0]!);
+    fireEvent.click(within(screen.getByTestId("today-pins")).getByText("See what you can pin"));
     expect(spies.onOpenShelf).toHaveBeenCalled();
   });
 
@@ -289,12 +316,14 @@ describe("Today", () => {
     const updates = value.blocks.find((candidate) => candidate.kind === "updates");
     if (updates?.kind !== "updates") throw new Error("no updates block");
     const { spies } = draw(value);
+    openMore();
     fireEvent.click(within(screen.getByTestId("today-updates")).getByText(updates.items[0]!.title));
     expect(spies.onOpenLink).toHaveBeenCalledWith(updates.items[0]!.sourceUrl);
   });
 
   it("opts into the rest of the update list", () => {
     const { spies } = draw(model());
+    openMore();
     const more = screen.getByTestId("today-updates");
     fireEvent.click(within(more).getByText(/^(And \d+ more in Updates|All updates)$/));
     expect(spies.onOpenUpdates).toHaveBeenCalled();
@@ -318,6 +347,7 @@ describe("Today", () => {
 
   it("shares the current stage", () => {
     const { spies } = draw(model());
+    openMore();
     fireEvent.click(screen.getByText("Share Week 28"));
     expect(spies.onShare).toHaveBeenCalledWith("Week 28");
   });
@@ -332,6 +362,8 @@ describe("Today", () => {
     const { spies } = draw(
       model({}, { people: 2, jobs: [{ id: "j", title: "Pick up the cot", packTitle: null }] }),
     );
+    expect(screen.getAllByText("Open Together")).toHaveLength(1);
+    openMore();
     const links = screen.getAllByText("Open Together");
     expect(links).toHaveLength(2);
     fireEvent.click(links[1]!);
@@ -374,12 +406,16 @@ describe("Today", () => {
         candidate === appointments ? { ...appointments, items: [] } : candidate,
       ),
     });
+    expect(screen.queryByText("Nothing booked in this stretch.")).toBeNull();
+    openMore();
     expect(screen.getByText("Nothing booked in this stretch.")).toBeTruthy();
   });
 
   it("draws one ordered list of blocks, not a copy per layout", () => {
     draw(model({}, { people: 2 }));
     expect(screen.getByTestId("screen-today-blocks")).toBeTruthy();
+    expect(order().filter((id) => id === "today-pins")).toHaveLength(0);
+    openMore();
     expect(order().filter((id) => id === "today-pins")).toHaveLength(1);
   });
 
@@ -455,18 +491,34 @@ describe("Today", () => {
         },
       ),
     );
+    expect(screen.queryByText("2 things for you")).toBeNull();
+    openMore();
     expect(screen.getByText("2 things for you")).toBeTruthy();
     expect(screen.getByText("Book the scan · Week 20")).toBeTruthy();
   });
 
-  it("pairs the short cards two across on a medium window", () => {
+  it("pairs the short primary cards two across on a medium window", () => {
     const { container } = draw(
-      model({}, { people: 2, jobs: [{ id: "j", title: "Pick up the cot", packTitle: null }] }),
+      model(
+        {
+          pins: [
+            {
+              id: "test-pin-medium",
+              title: "Pack the hospital bag",
+              packId: "pregnancy-w28",
+              packTitle: "Week 28",
+              at: "2026-03-01T09:00:00.000Z",
+            },
+          ],
+        },
+        { people: 2, jobs: [{ id: "j", title: "Pick up the cot", packTitle: null }] },
+      ),
       {},
       windowFor("medium"),
     );
     const paired = screen.getByTestId("screen-today-paired");
-    expect(within(paired).getByTestId("today-pins")).toBeTruthy();
+    expect(within(paired).getByTestId("today-together")).toBeTruthy();
+    expect(within(paired).getByTestId("today-appointments")).toBeTruthy();
     expect(container.querySelectorAll('[data-testid="today-week"]')).toHaveLength(1);
   });
 
@@ -474,6 +526,9 @@ describe("Today", () => {
     draw(model({}, { people: 2 }), {}, windowFor("compact"));
     expect(screen.queryByTestId("screen-today-paired")).toBeNull();
     expect(screen.getByTestId("screen-today-blocks")).toBeTruthy();
+    expect(order()).not.toContain("today-pins");
+    expect(order()).not.toContain("today-share");
+    openMore();
     expect(order()).toContain("today-pins");
     expect(order()).toContain("today-share");
   });

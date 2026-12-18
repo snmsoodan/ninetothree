@@ -13,6 +13,8 @@ import {
   arrange,
   formatDay,
   monthsLabel,
+  primaryBlocks,
+  secondaryBlocks,
   todayModel,
   type TodayBlock,
 } from "./today";
@@ -482,5 +484,50 @@ describe("arrange", () => {
   it("keeps every block in exactly one place", () => {
     const arrangement = arrange(blocks, "expanded");
     expect(arrangement.single.length + arrangement.second.length).toBe(blocks.length);
+  });
+});
+
+describe("primary and secondary blocks", () => {
+  it("keeps the week and booked visits on the page and puts empty cards behind More", () => {
+    const blocks = model().blocks;
+    expect(primaryBlocks(blocks).map((block) => block.kind)).toEqual(["week", "appointments"]);
+    expect(secondaryBlocks(blocks).map((block) => block.kind)).toEqual(
+      expect.arrayContaining(["recalls", "pins", "share", "progress"]),
+    );
+  });
+
+  it("promotes pins when there is something pinned", () => {
+    const blocks = model({
+      pins: [
+        {
+          id: "test-pin-glucose",
+          title: "Book the glucose test",
+          packId: "pregnancy-w28",
+          packTitle: "Week 28",
+          at: "2026-03-01T09:00:00.000Z",
+        },
+      ],
+    }).blocks;
+    expect(primaryBlocks(blocks).map((block) => block.kind)).toContain("pins");
+    expect(secondaryBlocks(blocks).map((block) => block.kind)).not.toContain("pins");
+  });
+
+  it("keeps the household card primary and jobs behind More", () => {
+    const blocks = model(
+      {},
+      { people: 2, jobs: [{ id: "j", title: "Pick up the cot", packTitle: null }] },
+    ).blocks;
+    expect(primaryBlocks(blocks).map((block) => block.kind)).toContain("together");
+    expect(primaryBlocks(blocks).map((block) => block.kind)).not.toContain("jobs");
+    expect(secondaryBlocks(blocks).map((block) => block.kind)).toContain("jobs");
+  });
+
+  it("keeps quiet and lens cards as the one thing on the page", () => {
+    const quiet = model({ profile: { loss: "pregnancy" } }).blocks;
+    expect(primaryBlocks(quiet).map((block) => block.kind)).toEqual(["quiet", "appointments"]);
+    expect(primaryBlocks(quiet).map((block) => block.kind)).not.toContain("week");
+    const lens = model({ persona: "partner" }).blocks;
+    expect(primaryBlocks(lens).map((block) => block.kind)).toContain("lens");
+    expect(primaryBlocks(lens).map((block) => block.kind)).not.toContain("week");
   });
 });

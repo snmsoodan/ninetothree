@@ -114,21 +114,28 @@ export function Screen({
 
   return (
     <View
-      style={[{ flex: 1, backgroundColor: theme.color.paper, padding }, style]}
+      style={[{ flex: 1, backgroundColor: theme.color.paper }, style]}
       testID={testID}
       onLayout={onLayout}
     >
       {scroll ? (
         <ScrollView
           testID={testID ? `${testID}-scroll` : undefined}
-          contentContainerStyle={{ gap: theme.space[4], paddingBottom: theme.space[10] }}
+          contentContainerStyle={{
+            gap: theme.space[4],
+            padding,
+            paddingBottom: theme.space[10],
+          }}
+          contentInsetAdjustmentBehavior="never"
+          automaticallyAdjustContentInsets={false}
+          scrollIndicatorInsets={{ top: 0, bottom: 0, left: 0, right: 0 }}
           scrollEventThrottle={16}
           onScroll={onScroll}
         >
           {body}
         </ScrollView>
       ) : (
-        body
+        <View style={{ flex: 1, padding, gap: theme.space[4] }}>{body}</View>
       )}
     </View>
   );

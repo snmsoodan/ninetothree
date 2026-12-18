@@ -1,4 +1,5 @@
-import { ScrollView, View, type ViewStyle } from "react-native";
+import { useState } from "react";
+import { Pressable, ScrollView, View, type ViewStyle } from "react-native";
 import {
   Badge,
   Body,
@@ -8,14 +9,21 @@ import {
   Heading,
   LinkRow,
   PinButton,
-  ProgressRing,
   Screen,
   SectionHeader,
   useLayoutMode,
   useTheme,
   type Layout,
 } from "@ninetothree/ui-native";
-import { arrange, formatDay, type ReminderItem, type TodayBlock, type TodayModel } from "./today";
+import {
+  arrange,
+  formatDay,
+  primaryBlocks,
+  secondaryBlocks,
+  type ReminderItem,
+  type TodayBlock,
+  type TodayModel,
+} from "./today";
 
 /**
  * Today, drawn.
@@ -70,6 +78,7 @@ export function Today({ model, handlers, layout: given, testID = "screen-today" 
   const theme = useTheme();
   const measured = useLayoutMode();
   const layout = given ?? measured;
+  const [moreOpen, setMoreOpen] = useState(false);
 
   if (model.status === "loading") {
     return (
@@ -89,11 +98,60 @@ export function Today({ model, handlers, layout: given, testID = "screen-today" 
     );
   }
 
-  const arrangement = arrange(model.blocks, layout.mode);
+  const primary = primaryBlocks(model.blocks);
+  const secondary = secondaryBlocks(model.blocks);
+  // The stacked layout is the phone layout; expanded splits the same primary
+  // list into the left pane and leaves the rest behind the disclosure on the
+  // right, so the calm order does not change when the screen does.
+  const arrangement = arrange(primary, layout.mode === "expanded" ? "compact" : layout.mode);
 
   const draw = (block: TodayBlock) => (
     <Block key={block.kind} block={block} handlers={handlers} stage={model.stage ?? ""} />
   );
+
+  const more =
+    secondary.length > 0 ? (
+      <View style={{ gap: theme.space[4] }} testID={`${testID}-more-section`}>
+        <Pressable
+          testID={`${testID}-more-toggle`}
+          accessibilityRole="button"
+          accessibilityState={{ expanded: moreOpen }}
+          // Native reads accessibilityState; react-native-web needs the ARIA form.
+          aria-expanded={moreOpen}
+          accessibilityLabel="More for this week"
+          accessibilityHint="Updates, your jobs, sharing and what you have finished."
+          onPress={() => setMoreOpen((open) => !open)}
+          style={{
+            minHeight: 44,
+            flexDirection: "row",
+            alignItems: "center",
+            justifyContent: "space-between",
+            gap: theme.space[3],
+            paddingVertical: theme.space[3],
+            paddingHorizontal: theme.space[4],
+            borderRadius: theme.radius.lg,
+            borderWidth: 1,
+            borderColor: theme.color.line,
+            backgroundColor: theme.color.paperRaised,
+          }}
+        >
+          <View style={{ flex: 1, gap: 2 }}>
+            <Body>More for this week</Body>
+            <Body size="sm" muted>
+              Updates, your jobs, sharing and what you&rsquo;ve finished.
+            </Body>
+          </View>
+          <Body size="sm" muted measure={false}>
+            {moreOpen ? "Hide" : "Show"}
+          </Body>
+        </Pressable>
+        {moreOpen ? (
+          <View style={{ gap: theme.space[4] }} testID={`${testID}-more`}>
+            {secondary.map(draw)}
+          </View>
+        ) : null}
+      </View>
+    ) : null;
 
   const stacked = (
     <View style={{ gap: theme.space[4] }} testID={`${testID}-blocks`}>
@@ -114,6 +172,7 @@ export function Today({ model, handlers, layout: given, testID = "screen-today" 
           </View>
         </>
       )}
+      {more}
     </View>
   );
 
@@ -126,7 +185,7 @@ export function Today({ model, handlers, layout: given, testID = "screen-today" 
           {arrangement.single.map(draw)}
         </View>,
         <View style={{ gap: theme.space[4] }} testID={`${testID}-pane-rest`}>
-          {arrangement.second.map(draw)}
+          {more}
         </View>,
       ]}
     >
@@ -201,14 +260,7 @@ function Block({ block, handlers, stage }: BlockProps) {
       return (
         <Card testID="today-week">
           <CardBody>
-            <View style={{ flexDirection: "row", alignItems: "center", gap: theme.space[3] }}>
-              <Badge tone="clay">{block.badge}</Badge>
-              <PinSpacer />
-              <Body size="sm" muted measure={false}>
-                {block.count}
-              </Body>
-              <ProgressRing value={block.percent} label={block.progressLabel} size={28} />
-            </View>
+            <Badge tone="clay">{block.badge}</Badge>
             <Heading level={1}>{block.title}</Heading>
             {block.subtitle ? (
               <Body size="lg" muted>
@@ -521,9 +573,4 @@ function Block({ block, handlers, stage }: BlockProps) {
         </View>
       );
   }
-}
-
-/** Pushes the count and the ring to the far edge of the row. */
-function PinSpacer() {
-  return <View style={{ flex: 1 }} />;
 }
